@@ -1,0 +1,4 @@
+/* Above the palette (10001) and tool-property panel (10002). */
+#hint {
+  z-index: 10010;
+}

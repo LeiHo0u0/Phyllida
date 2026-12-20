@@ -1,0 +1,1331 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+    iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+    .ico { font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets", sans-serif; font-weight: normal; }
+
+    #orbit {
+      position: fixed; right: 16px; bottom: 150px; width: 64px; height: 64px; z-index: 9999;
+      transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .25s ease, left .18s ease;
+    }
+    #orbit.dragging { transform: none; opacity: 1; transition: left .18s ease; }
+    #orbit.dragging #fab { -webkit-backdrop-filter: none; backdrop-filter: none; }
+    #orbit.hidden { transform: translateX(var(--dx, 48px)); opacity: .35; }
+    #orbit.hidden:hover { opacity: .8; }
+
+    #fab {
+      position: absolute; inset: 0; width: 64px; height: 64px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.6); background: rgba(43,108,176,.45);
+      color: #fff; font-size: 38px; cursor: grab;
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      box-shadow: 0 2px 8px rgba(0,0,0,.3); transition: transform .25s, background .15s; z-index: 3;
+      touch-action: none;
+    }
+    #fab:hover { background: rgba(43,108,176,.75); }
+    #fab:active { cursor: grabbing; }
+    #fab.open { transform: rotate(90deg); background: rgba(26,74,128,.6); }
+
+    .node {
+      position: absolute; border-radius: 50%; cursor: pointer; padding: 0;
+      border: 1px solid rgba(255,255,255,.6); background: rgba(255,255,255,.4); color: #111;
+      font-size: 20px; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      box-shadow: 0 2px 6px rgba(0,0,0,.3);
+      display: flex; align-items: center; justify-content: center;
+      transform: translate(0,0) scale(0); opacity: 0; pointer-events: none;
+      transition: transform .28s cubic-bezier(.34,1.4,.64,1) var(--d, 0ms),
+                  opacity .2s ease var(--d, 0ms),
+                  background .15s;
+    }
+
+    .node:hover { background: rgba(230,240,250,.85); }
+    .node { display: flex; align-items: center; justify-content: center; }
+    .node svg { width: 24px; height: 24px; }
+    .cat { width: 46px; height: 46px; left: 9px; top: 9px; z-index: 2; }
+    .cat.active { background: rgba(160,200,245,.8); outline: 2px solid rgba(43,108,176,.8); }
+    .cat.dim { filter: opacity(.45); }
+    .cat.danger { color: #b02020; background: rgba(255,210,210,.55); }
+    .cat.danger:hover { background: rgba(255,180,180,.75); }
+
+    #panel {
+      position: fixed; right: 16px; bottom: 290px; z-index: 9999;
+      min-width: 190px; max-height: calc(100vh - 310px); overflow-y: auto;
+      background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.5); border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.3); font-family: sans-serif; display: none;
+    }
+    #panel.show { display: block; }
+    html[data-ui-glass="on"][data-app-theme] #panel[data-category="0"],
+    html[data-app-theme] #panel[data-category="0"],
+    html[data-ui-glass] #panel[data-category="0"],
+    #panel[data-category="0"] {
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+    html[data-ui-glass="on"][data-app-theme] #panel[data-category="0"] .panel-group .row,
+    html[data-app-theme] #panel[data-category="0"] .panel-group .row,
+    #panel[data-category="0"] .panel-group .row {
+      background: rgba(255,255,255,.55) !important;
+    }
+    html[data-ui-glass="on"][data-app-theme] #panel[data-category="0"] .panel-group .row:hover,
+    html[data-app-theme] #panel[data-category="0"] .panel-group .row:hover,
+    #panel[data-category="0"] .panel-group .row:hover {
+      background: rgba(43,108,176,.25) !important;
+    }
+    html[data-app-theme="dark"] #panel[data-category="0"] .panel-group .row {
+      background: rgba(255,255,255,.10) !important;
+    }
+    html[data-app-theme="dark"] #panel[data-category="0"] .panel-group .row:hover {
+      background: rgba(255,255,255,.18) !important;
+    }
+    #panel .row {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 10px 14px; border: 0; background: transparent; color: #111;
+      text-align: left; font-size: 14px; cursor: pointer;
+    }
+    #panel .ptitle { padding: 8px 14px; font-size: 12px; color: #333; background: rgba(255,255,255,.35); }
+    #panel .row:hover { background: rgba(43,108,176,.25); }
+    #panel .row.active { background: rgba(255,200,60,.55); font-weight: bold; }
+    #panel .row.danger { color: #b02020; }
+    #panel .ic { width: 22px; font-size: inherit;  }
+    #panel .ic svg { width: 20px; height: 20px; display: block; }
+    #panel .panel-group { margin: 8px 10px 8px auto; border: 1px solid rgba(0,0,0,.14); border-radius: 8px; overflow: hidden; width: fit-content; min-width: 160px; max-width: calc(100% - 20px); }
+    #panel[data-category="0"] .panel-group,
+    html[data-app-theme] #panel[data-category="0"] .panel-group,
+    html[data-ui-glass="on"][data-app-theme] #panel[data-category="0"] .panel-group {
+      background: var(--app-ui-panel, rgba(255,255,255,.92)) !important;
+    }
+    #panel .panel-group-title { padding: 8px 10px; font-size: 12px; color: var(--app-ui-text, #111); font-weight: 600; border-bottom: 1px solid rgba(0,0,0,.12); }
+    #panel .panel-group .row { width: 100%; }
+    #panel .file-quick-switch { margin: 8px 10px; padding: 8px 10px 10px; border: 1px solid rgba(0,0,0,.28) !important; border-radius: 8px; }
+    #panel[data-category="0"] .file-quick-switch,
+    html[data-app-theme] #panel[data-category="0"] .file-quick-switch,
+    html[data-ui-glass="on"][data-app-theme] #panel[data-category="0"] .file-quick-switch {
+      background: var(--app-ui-panel, rgba(255,255,255,.92)) !important;
+    }
+    #panel .file-quick-switch-title { font-size: 12px; color: var(--app-ui-text, #111); margin-bottom: 8px; font-weight: 600; }
+    #panel .file-quick-switch-list { display: flex; flex-direction: column; gap: 6px; }
+    #panel .file-quick-switch-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px; border: 1px solid rgba(0,0,0,.12); border-radius: 6px; background: rgba(255,255,255,.35); color: inherit; cursor: pointer; text-align: left; }
+    #panel .file-quick-switch-item:hover { background: rgba(43,108,176,.18); }
+    #panel .file-quick-switch-item.current { background: rgba(255,200,60,.45); border-color: rgba(201,138,0,.7); font-weight: 600; }
+    #panel .file-quick-switch-item:disabled { opacity: .65; cursor: default; }
+    #panel .file-quick-switch-preview { width: 44px; height: 58px; object-fit: cover; border-radius: 4px; background: rgba(0,0,0,.08); flex: 0 0 auto; }
+    #panel .file-quick-switch-preview.app-icon-preview { object-fit: contain; padding: 4px; box-sizing: border-box; }
+    #panel .file-quick-switch-name { font-size: 12px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
+    #panel .file-quick-switch-empty { font-size: 12px; color: #555; }
+
+    #hint {
+      position: fixed; left: 0; top: 0; z-index: 10000;
+      background: rgba(0,0,0,.82); color: #fff; font: 13px sans-serif;
+      padding: 6px 10px; border-radius: 6px;
+      opacity: 0; transition: opacity .15s;
+      pointer-events: none; max-width: min(60vw, 320px);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #hint.show { opacity: 1; }
+
+    #layoutedit {
+      position: fixed; left: 16px; bottom: 60px; z-index: 9999;
+      width: 56px; height: 56px; padding: 0; border-radius: 50%; font-size: 26px; cursor: pointer;
+      border: 1px solid rgba(255,255,255,.6); background: rgba(255,255,255,.4); color: #111;
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      box-shadow: 0 2px 8px rgba(0,0,0,.3);
+      opacity: 0; pointer-events: none; transform: translateY(8px) scale(.8);
+      transition: background .15s,
+                  opacity .3s cubic-bezier(.2,.8,.2,1),
+                  transform .3s cubic-bezier(.2,.8,.2,1),
+                  left .3s cubic-bezier(.2,.8,.2,1);
+    }
+    #layoutedit.show { opacity: 1; pointer-events: auto; transform: none; }
+    #layoutedit:hover { background: rgba(230,240,250,.85); }
+    #layoutedit.open { background: rgba(255,200,60,.8); outline: 2px solid rgba(201,138,0,.9); }
+
+    #layoutmenu {
+      position: fixed; left: 16px; bottom: 124px; z-index: 9999;
+      width: 56px;
+      display: flex; flex-direction: column-reverse; align-items: center; gap: 8px;
+      pointer-events: none;
+      transition: left .3s cubic-bezier(.2,.8,.2,1);
+      max-height: calc(100vh - 140px); flex-wrap: wrap-reverse; width: auto;
+    }
+    #layoutmenu .tbtn {
+      opacity: 0; transform: translateY(14px) scale(.6); pointer-events: none;
+      transition: transform .28s cubic-bezier(.34,1.4,.64,1) var(--d, 0ms),
+                  opacity .2s ease var(--d, 0ms), background .15s;
+    }
+    #layoutmenu.show .tbtn { opacity: 1; transform: none; pointer-events: auto; }
+    #layoutmenu .tbtn.danger:hover { background: rgba(255,90,90,.85); }
+
+    #pageinfo {
+      position: fixed; left: 16px; bottom: 16px; z-index: 9999;
+      padding: 6px 12px; font-size: 14px; border-radius: 6px; cursor: pointer;
+      border: 1px solid rgba(255,255,255,.5); background: rgba(0,0,0,.45); color: #fff; font: 14px sans-serif;
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: background .15s, left .3s cubic-bezier(.2,.8,.2,1);
+    }
+    #pageinfo:hover { background: rgba(43,108,176,.75); }
+    #pageinfo.on { background: rgba(255,200,60,.7); color: #111; }
+
+    #edittools {
+      position: fixed; left: 12px; top: 50%; transform: translateY(-50%);
+      display: none; flex-direction: column;  gap: 8px;; z-index: 9999;
+    }
+    #edittools.show { display: flex; }
+    .tbtn {
+      width: 44px; height: 44px; font-size: 20px; cursor: pointer; padding: 0;
+      border: 1px solid rgba(255,255,255,.6); background: rgba(255,255,255,.4); color: #111; border-radius: 50%; 
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      box-shadow: 0 2px 6px rgba(0,0,0,.3); transition: background .15s;
+    }
+    .draghandle {
+      width: 44px; height: 20px; border-radius: 10px; padding: 0; font-size: 13px;
+      line-height: 1; cursor: grab; touch-action: none; color: #111;
+      border: 1px solid rgba(255,255,255,.25);
+      background: rgba(255,255,255,.12);
+      -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+      box-shadow: none;
+      opacity: .45;
+      transition: opacity .15s, background .15s;
+    }
+    .draghandle:hover { opacity: .9; background: rgba(230,240,250,.55); }
+    .draghandle:active { cursor: grabbing; opacity: 1; }
+    .tbtn:hover { background: rgba(230,240,250,.85); }
+    .tbtn.active { background: rgba(255,200,60,.8); outline: 2px solid rgba(201,138,0,.9); }
+    .tbtn.exit { background: rgba(255,120,120,.55); margin-top: 8px; }
+    .tbtn.exit:hover { background: rgba(255,90,90,.85); }
+    .tbtn.disabled { opacity: .4; }
+
+    #zoomtools {
+      position: fixed; left: 12px; top: 50%; transform: translateY(-50%);
+      display: none; flex-direction: column; gap: 8px; z-index: 9999;
+    }
+    #zoomtools.show { display: flex; }
+    #zoomval {
+      width: 44px; text-align: center; padding: 4px 0; border-radius: 8px;
+      font: 13px sans-serif; color: #fff; background: rgba(0,0,0,.45);
+    }
+
+    #findbar {
+      position: fixed; top: 56px; left: 50%; z-index: 9999;
+      display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 24px;
+      background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.6);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+      box-shadow: 0 2px 10px rgba(0,0,0,.3);
+      opacity: 0; pointer-events: none; transform: translate(-50%, -8px);
+      transition: opacity .25s cubic-bezier(.2,.8,.2,1), transform .25s cubic-bezier(.2,.8,.2,1);
+    }
+    #findbar.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+    #findinput {
+      width: 220px; border: 0; outline: 0; border-radius: 16px; padding: 6px 12px;
+      background: rgba(255,255,255,.75); font: 14px sans-serif; color: #111;
+    }
+    #findinput.nomatch { background: rgba(255,170,170,.9); }
+    #findcount { font: 12px sans-serif; color: #222; min-width: 56px; text-align: center; }
+    .fbtn {
+      width: 32px; height: 32px; border-radius: 50%; padding: 0; font-size: 14px; cursor: pointer;
+      border: 1px solid rgba(255,255,255,.6); background: rgba(255,255,255,.4); color: #111;
+    }
+    .fbtn:hover { background: rgba(230,240,250,.85); }
+
+    .tbtn { display: inline-flex; align-items: center; justify-content: center; }
+    .tbtn svg { width: 24px; height: 24px; }
+
+    #edittools,
+    #zoomtools {
+      --tool-size: 44px;
+      --tool-icon: 24px;
+      --tool-font: 20px;
+      --tool-gap: 8px;
+      --tool-handle: 20px;
+      --tool-label: 13px;
+      --tool-pad: 4px;
+
+      gap: var(--tool-gap);
+      align-items: center;
+
+      max-height: calc(100vh - 16px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+    }
+
+    #edittools.show,
+    #zoomtools.show {
+      display: flex;
+      flex-direction: column;
+    }
+
+    #edittools .tbtn,
+    #zoomtools .tbtn {
+      box-sizing: border-box;
+      width: var(--tool-size);
+      height: var(--tool-size);
+      min-width: var(--tool-size);
+      min-height: var(--tool-size);
+      flex: 0 0 auto;
+      font-size: var(--tool-font);
+    }
+
+    #edittools .tbtn svg,
+    #zoomtools .tbtn svg {
+      width: var(--tool-icon);
+      height: var(--tool-icon);
+    }
+
+    #edittools .draghandle,
+    #zoomtools .draghandle {
+      box-sizing: border-box;
+      width: var(--tool-size);
+      height: var(--tool-handle);
+      min-height: var(--tool-handle);
+      flex: 0 0 auto;
+      font-size: var(--tool-label);
+    }
+
+    #edittools .tbtn.exit,
+    #zoomtools .tbtn.exit {
+      margin-top: var(--tool-gap);
+    }
+
+    #zoomval {
+      box-sizing: border-box;
+      width: var(--tool-size);
+      padding: var(--tool-pad) 0;
+      font-size: var(--tool-label);
+      line-height: 1.2;
+      flex: 0 0 auto;
+    }
+
+    #brushcontrol {
+      box-sizing: border-box;
+      width: var(--tool-size, 44px);
+      flex: 0 0 auto;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--tool-pad, 4px);
+      padding: var(--tool-pad, 4px) 0;
+
+      border: 1px solid rgba(255,255,255,.5);
+      border-radius: 12px;
+      background: rgba(255,255,255,.4);
+      color: #111;
+
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 2px 6px rgba(0,0,0,.2);
+    }
+
+    #brushcontrol label {
+      font: var(--tool-label, 13px) sans-serif;
+      line-height: 1.2;
+    }
+
+    #brushvalue {
+      font: var(--tool-label, 13px) sans-serif;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    #brushsize {
+      writing-mode: vertical-lr;
+      direction: rtl;
+
+      width: calc(var(--tool-size, 44px) * .55);
+      height: calc(var(--tool-size, 44px) * 1.8);
+      flex: 0 0 auto;
+      margin: 0;
+
+      accent-color: #2b6cb0;
+      cursor: ns-resize;
+    }
+
+    /* Active state: draw the yellow outline inside the button so it is not clipped by the toolbar. */
+    #edittools .tbtn.active,
+    #zoomtools .tbtn.active {
+      outline: 2px solid rgba(201,138,0,.9);
+      outline-offset: -2px;
+    }
+
+    /* Keep the keyboard focus ring inside the button as well. */
+    #edittools .tbtn:focus-visible,
+    #zoomtools .tbtn:focus-visible {
+      outline: 2px solid #2b6cb0;
+      outline-offset: -2px;
+    }
+
+    #brushpalette {
+      position: fixed;
+      z-index: 10001;
+      box-sizing: border-box;
+
+      width: 236px;
+      max-width: calc(100vw - 16px);
+      max-height: calc(100vh - 16px);
+      overflow: auto;
+
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,.65);
+      border-radius: 14px;
+      background: rgba(245,248,252,.95);
+      color: #111;
+      font: 13px sans-serif;
+
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 18px rgba(0,0,0,.3);
+    }
+
+    #brushpalette[hidden] {
+      display: none;
+    }
+
+    .palette-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    #paletteclose {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(43,108,176,.1);
+      color: #111;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    #paletteswatches {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      padding: 3px;
+    }
+
+    #paletteswatches .palette-swatch {
+      width: 100%;
+      aspect-ratio: 1;
+      padding: 0;
+      border: 1px solid rgba(0,0,0,.2);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    #paletteswatches .palette-swatch.selected {
+      outline: 2px solid #2b6cb0;
+      outline-offset: 2px;
+    }
+
+    #paletteform {
+      margin-top: 14px;
+    }
+
+    #paletteform label {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .palette-custom {
+      display: flex;
+      gap: 6px;
+    }
+
+    #palettehex {
+      box-sizing: border-box;
+      width: 0;
+      min-width: 0;
+      flex: 1;
+      padding: 7px 8px;
+      border: 1px solid rgba(43,108,176,.35);
+      border-radius: 7px;
+      font: 13px monospace;
+    }
+
+    .palette-custom button {
+      padding: 7px 10px;
+      border: 1px solid rgba(43,108,176,.3);
+      border-radius: 7px;
+      background: rgba(43,108,176,.12);
+      color: #111;
+      cursor: pointer;
+    }
+
+    #paletteclose:hover,
+    .palette-custom button:hover {
+      background: rgba(43,108,176,.25);
+    }
+
+    .palette-picker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    #palettepicker {
+      box-sizing: border-box;
+      width: 76px;
+      height: 36px;
+      padding: 3px;
+      border: 1px solid rgba(43,108,176,.35);
+      border-radius: 8px;
+      background: rgba(255,255,255,.65);
+      cursor: pointer;
+    }
+
+    #palettepicker::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    #palettepicker::-webkit-color-swatch {
+      border: 0;
+      border-radius: 5px;
+    }
+
+    #palettepicker::-moz-color-swatch {
+      border: 0;
+      border-radius: 5px;
+    }
+
+    #paletteswatches,
+    #paletterecents {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px;
+      padding: 4px;
+    }
+
+    #brushpalette .palette-swatch {
+      box-sizing: border-box;
+      width: 100%;
+      aspect-ratio: 1;
+      padding: 0;
+      border: 1px solid rgba(0,0,0,.22);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    #brushpalette .palette-swatch.selected {
+      outline: 2px solid #2b6cb0;
+      outline-offset: 2px;
+    }
+
+    .palette-section-title {
+      margin: 10px 0 6px;
+      font-size: 12px;
+      color: #444;
+    }
+
+    #paletterecentempty {
+      padding: 4px;
+      font-size: 12px;
+      color: #666;
+    }
+
+    #paletteeyedropper {
+      box-sizing: border-box;
+      width: 100%;
+      margin-top: 12px;
+      padding: 8px 10px;
+      border: 1px solid rgba(43,108,176,.3);
+      border-radius: 8px;
+      background: rgba(43,108,176,.12);
+      color: #111;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    #paletteeyedropper:hover {
+      background: rgba(43,108,176,.25);
+    }
+
+    #paletteeyedropper:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    /* Disabled state affects the cursor only; do not change opacity directly. */
+    #layoutmenu .tbtn:disabled {
+      cursor: not-allowed;
+    }
+
+    /* Show disabled buttons as translucent only when the menu is expanded. */
+    #layoutmenu.show .tbtn:disabled {
+      opacity: .35;
+    }
+
+    /* When the menu is collapsed, hide all items completely (including undo/redo). */
+    #layoutmenu:not(.show) .tbtn {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(14px) scale(.6) !important;
+    }
+
+    /* When the main button is hidden, the menu must not remain visible. */
+    #layoutedit:not(.show) + #layoutmenu .tbtn {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    /* Cancel per-item delays when collapsing so top buttons do not disappear late. */
+    #layoutmenu:not(.show) .tbtn {
+      transition-delay: 0s !important;
+    }
+
+    /* Keep elements measurable; visibility and child animations handle hiding. */
+#edittools,
+#zoomtools {
+  display: flex !important;
+  flex-direction: column;
+  box-sizing: border-box;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  opacity: 1 !important;
+  pointer-events: none;
+  visibility: hidden;
+
+  transition:
+    left 320ms cubic-bezier(.2, .8, .2, 1),
+    top 320ms cubic-bezier(.2, .8, .2, 1),
+    visibility 0s linear 240ms;
+}
+
+  #edittools.show,
+  #zoomtools.show {
+    visibility: visible;
+    pointer-events: auto;
+
+    transition:
+      left 320ms cubic-bezier(.2, .8, .2, 1),
+      top 320ms cubic-bezier(.2, .8, .2, 1),
+      visibility 0s;
+  }
+
+  /* Fade, lift, and scale direct children only to avoid affecting inner sliders. */
+  #edittools > *,
+  #zoomtools > * {
+    flex-shrink: 0;
+
+    opacity: 0;
+    transform: translateY(14px) scale(.6);
+    transform-origin: center;
+    pointer-events: none;
+
+    transition:
+      opacity 220ms ease,
+      transform 320ms cubic-bezier(.2, .8, .2, 1);
+
+    transition-delay: 0ms;
+  }
+
+  #edittools.show > *,
+  #zoomtools.show > * {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+
+    transition-delay: var(--dock-delay, 0ms);
+  }
+
+  /* Show disabled buttons as translucent only while expanded. */
+  #edittools.show > .tbtn.disabled,
+  #edittools.show > .tbtn:disabled,
+  #zoomtools.show > .tbtn.disabled,
+  #zoomtools.show > .tbtn:disabled {
+    opacity: .35;
+    pointer-events: none;
+  }
+
+  /* Clear delays immediately when collapsing and prevent disabled buttons from lingering. */
+  #edittools:not(.show) > *,
+  #zoomtools:not(.show) > * {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition-delay: 0ms !important;
+  }
+
+  /* Normal rearrangement: animate both horizontal and vertical movement smoothly. */
+  #edittools,
+  #zoomtools,
+  #edittools.show,
+  #zoomtools.show {
+    transition:
+      left 320ms cubic-bezier(.2, .8, .2, 1),
+      top 320ms cubic-bezier(.2, .8, .2, 1),
+      visibility 0s linear 240ms;
+  }
+
+  #edittools.show,
+  #zoomtools.show {
+    transition:
+      left 320ms cubic-bezier(.2, .8, .2, 1),
+      top 320ms cubic-bezier(.2, .8, .2, 1),
+      visibility 0s;
+  }
+
+  /* While dragging:
+    follow the pointer vertically in real time, but keep horizontal side-switch animation. */
+  #edittools.moving,
+  #zoomtools.moving {
+    transition:
+      left 320ms cubic-bezier(.2, .8, .2, 1),
+      top 0s,
+      visibility 0s !important;
+  }
+
+  /* Skip parent movement animation only for initial placement
+    to avoid flying in from the default position; child reveal animations are unaffected. */
+  #edittools.instant,
+  #zoomtools.instant {
+    transition: none !important;
+  }
+
+  /* Keep this block last to preserve reduced-motion overrides. */
+  @media (prefers-reduced-motion: reduce) {
+    #edittools,
+    #zoomtools,
+    #edittools.show,
+    #zoomtools.show,
+    #edittools.moving,
+    #zoomtools.moving,
+    #edittools > *,
+    #zoomtools > * {
+      transition: none !important;
+      transition-delay: 0ms !important;
+    }
+  }
+
+  /* Respect reduced-motion preferences. */
+  @media (prefers-reduced-motion: reduce) {
+    #edittools,
+    #zoomtools,
+    #edittools > *,
+    #zoomtools > * {
+      transition: none !important;
+      transition-delay: 0ms !important;
+    }
+  }
+
+  #edittools,
+  #zoomtools {
+    gap: var(--tool-gap, 8px) !important;
+    padding: var(--tool-pad, 4px) !important;
+  }
+
+  #edittools > .tbtn,
+  #zoomtools > .tbtn {
+    box-sizing: border-box;
+
+    width: var(--tool-size, 44px) !important;
+    height: var(--tool-size, 44px) !important;
+    min-width: var(--tool-size, 44px) !important;
+    min-height: var(--tool-size, 44px) !important;
+    max-width: var(--tool-size, 44px) !important;
+    max-height: var(--tool-size, 44px) !important;
+
+    flex: 0 0 var(--tool-size, 44px) !important;
+    padding: 0 !important;
+
+    font-size: var(--tool-font, 20px) !important;
+  }
+
+  #edittools > .tbtn svg,
+  #zoomtools > .tbtn svg {
+    width: var(--tool-icon, 24px) !important;
+    height: var(--tool-icon, 24px) !important;
+  }
+
+  #draghandle,
+  #zoomhandle {
+    height: var(--tool-handle, 20px) !important;
+    min-height: var(--tool-handle, 20px) !important;
+    flex-shrink: 0;
+  }
+
+  #brushcontrol {
+    box-sizing: border-box;
+    width: var(--tool-size, 44px) !important;
+    min-width: 0 !important;
+    font-size: var(--tool-label, 13px) !important;
+  }
+
+  #brushsize {
+    max-width: 100%;
+  }
+
+  #edittools > #draghandle,
+  #zoomtools > #zoomhandle {
+    box-sizing: border-box;
+
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px !important;
+    min-height: 56px !important;
+    max-width: 56px !important;
+    max-height: 56px !important;
+    flex: 0 0 56px !important;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+    margin: 0 0 4px;
+    border-radius: 50%;
+
+    border: 1px solid rgba(255, 255, 255, .6);
+    background: rgba(255, 200, 60, .8);
+    color: #111;
+
+    outline: 2px solid rgba(201, 138, 0, .9);
+    outline-offset: -2px;
+
+    font-size: 26px !important;
+
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .3);
+
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+
+    --dock-delay: 0ms;
+  }
+
+  #edittools > #draghandle:hover,
+  #zoomtools > #zoomhandle:hover {
+    background: rgba(255, 215, 100, .95);
+  }
+
+  #edittools > #draghandle:active,
+  #zoomtools > #zoomhandle:active {
+    cursor: grabbing;
+  }
+
+  #edittools > #draghandle:focus-visible,
+  #zoomtools > #zoomhandle:focus-visible {
+    outline: 2px solid #2b6cb0;
+    outline-offset: -3px;
+  }
+
+  /* When collapsed, small buttons gather into the bottom handle. */
+  #edittools > :not(.draghandle),
+  #zoomtools > :not(.draghandle) {
+    opacity: 0;
+    pointer-events: none;
+
+    transform:
+      translateY(var(--dock-from-y, 14px))
+      scale(.25);
+
+    transform-origin: center;
+
+    transition:
+      transform 320ms cubic-bezier(.34, 1.4, .64, 1),
+      opacity 200ms ease;
+
+    transition-delay: 0ms;
+  }
+
+  /* Expanded: reveal items one by one from bottom to top. */
+  #edittools.show > :not(.draghandle),
+  #zoomtools.show > :not(.draghandle) {
+    opacity: 1;
+    pointer-events: auto;
+
+    transform: translateY(0) scale(1);
+
+    transition-delay: var(--dock-delay, 0ms);
+  }
+
+  /* Collapsed: cancel per-item delays and gather all items toward the bottom together. */
+  #edittools:not(.show) > :not(.draghandle),
+  #zoomtools:not(.show) > :not(.draghandle) {
+    opacity: 0 !important;
+    pointer-events: none !important;
+
+    transform:
+      translateY(var(--dock-from-y, 14px))
+      scale(.25);
+
+    transition-delay: 0ms !important;
+  }
+
+  /* Keep the handle at the bottom with only a short fade/scale transition. */
+  #edittools > .draghandle,
+  #zoomtools > .draghandle {
+    position: relative;
+    z-index: 2;
+
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px) scale(.7);
+
+    transition:
+      transform 240ms cubic-bezier(.2, .8, .2, 1),
+      opacity 200ms ease;
+
+    transition-delay: 0ms;
+  }
+
+  #edittools.show > .draghandle,
+  #zoomtools.show > .draghandle {
+    opacity: .65;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+
+  #edittools.show > .draghandle:hover,
+  #zoomtools.show > .draghandle:hover {
+    opacity: 1;
+  }
+
+  /* Disabled buttons must remain translucent and non-interactive. */
+  #edittools.show > .tbtn.disabled,
+  #edittools.show > .tbtn:disabled,
+  #zoomtools.show > .tbtn.disabled,
+  #zoomtools.show > .tbtn:disabled {
+    opacity: .35;
+    pointer-events: none;
+  }
+
+  /* Keep this block last to preserve reduced-motion overrides. */
+  @media (prefers-reduced-motion: reduce) {
+    #edittools > *,
+    #zoomtools > * {
+      transition: none !important;
+      transition-delay: 0ms !important;
+    }
+  }
+
+  /* Collapsed: items retract one by one from top toward the bottom handle. */
+  #edittools:not(.show) > :not(.draghandle),
+  #zoomtools:not(.show) > :not(.draghandle) {
+    opacity: 0 !important;
+    pointer-events: none !important;
+
+    transform:
+      translateY(var(--dock-from-y, 14px))
+      scale(.25);
+
+    transition:
+      transform 320ms cubic-bezier(.2, .8, .2, 1),
+      opacity 200ms ease;
+
+    transition-delay: var(--dock-hide-delay, 0ms) !important;
+  }
+
+  /* Expanded: items still pop in one by one from bottom to top. */
+  #edittools.show > :not(.draghandle),
+  #zoomtools.show > :not(.draghandle) {
+    transform: translateY(0) scale(1);
+
+    transition:
+      transform 320ms cubic-bezier(.34, 1.4, .64, 1),
+      opacity 200ms ease;
+
+    transition-delay: var(--dock-delay, 0ms);
+  }
+
+  /* Fade out the handle only after all buttons have retracted. */
+  #edittools:not(.show) > .draghandle,
+  #zoomtools:not(.show) > .draghandle {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translateY(8px) scale(.7);
+
+    transition:
+      transform 200ms ease,
+      opacity 200ms ease;
+
+    transition-delay:
+      var(--dock-handle-hide-delay, 320ms) !important;
+  }
+
+  /* When expanding again, show the handle immediately without reusing collapse delays. */
+  #edittools.show > .draghandle,
+  #zoomtools.show > .draghandle {
+    transform: translateY(0) scale(1);
+
+    transition:
+      transform 200ms ease,
+      opacity 200ms ease;
+
+    transition-delay: 0ms !important;
+  }
+
+  /* Keep the parent visible until the full collapse animation completes, then set visibility:hidden. */
+  #edittools:not(.show),
+  #zoomtools:not(.show) {
+    transition:
+      left 320ms cubic-bezier(.2, .8, .2, 1),
+      top 320ms cubic-bezier(.2, .8, .2, 1),
+      visibility 0s linear var(--dock-close-duration, 700ms);
+  }
+
+  #edittools.show,
+  #zoomtools.show {
+    transition:
+      left 320ms cubic-bezier(.2, .8, .2, 1),
+      top 320ms cubic-bezier(.2, .8, .2, 1),
+      visibility 0s;
+  }
+
+  /* Preserve reduced-motion overrides. */
+  @media (prefers-reduced-motion: reduce) {
+    #edittools,
+    #zoomtools,
+    #edittools > *,
+    #zoomtools > * {
+      transition: none !important;
+      transition-delay: 0ms !important;
+    }
+  }
+
+  /* Keep the parent until collapse animation completes so child buttons are not cut off early. */
+  #layoutmenu {
+    visibility: hidden;
+
+    transition:
+      left 300ms cubic-bezier(.2, .8, .2, 1),
+      visibility 0s linear var(--layout-close-duration, 600ms);
+  }
+
+  #layoutmenu.show {
+    visibility: visible;
+
+    transition:
+      left 300ms cubic-bezier(.2, .8, .2, 1),
+      visibility 0s;
+  }
+
+  /* Collapsed position: gather all small buttons into the main button center. */
+  #layoutmenu .tbtn {
+    opacity: 0;
+    pointer-events: none;
+
+    transform:
+      translate(
+        var(--layout-from-x, 0px),
+        var(--layout-from-y, 14px)
+      )
+      scale(.25);
+
+    transform-origin: center;
+
+    transition:
+      transform 320ms cubic-bezier(.2, .8, .2, 1),
+      opacity 200ms ease,
+      background 150ms ease;
+
+    transition-delay:
+      var(--layout-hide-delay, 0ms),
+      var(--layout-hide-delay, 0ms),
+      0ms;
+  }
+
+  /* Expanded: pop each button out from the main button to its own position. */
+  #layoutmenu.show .tbtn {
+    opacity: 1;
+    pointer-events: auto;
+
+    transform: translate(0, 0) scale(1);
+
+    transition:
+      transform 320ms cubic-bezier(.34, 1.4, .64, 1),
+      opacity 200ms ease,
+      background 150ms ease;
+
+    transition-delay:
+      var(--layout-open-delay, 0ms),
+      var(--layout-open-delay, 0ms),
+      0ms;
+  }
+
+  /* Override legacy !important collapse rules. */
+  #layoutmenu:not(.show) .tbtn {
+    opacity: 0 !important;
+    pointer-events: none !important;
+
+    transform:
+      translate(
+        var(--layout-from-x, 0px),
+        var(--layout-from-y, 14px)
+      )
+      scale(.25) !important;
+
+    transition-delay:
+      var(--layout-hide-delay, 0ms),
+      var(--layout-hide-delay, 0ms),
+      0ms !important;
+  }
+
+  /* Disabled undo/redo buttons appear translucent only when expanded. */
+  #layoutmenu.show .tbtn:disabled {
+    opacity: .35;
+    pointer-events: none;
+    cursor: not-allowed;
+  }
+
+  /* Respect reduced-motion preferences. */
+  @media (prefers-reduced-motion: reduce) {
+    #layoutmenu,
+    #layoutmenu .tbtn {
+      transition: none !important;
+      transition-delay: 0ms !important;
+    }
+  }
+
+  /* LTOOLS: keep the container the same width as the main button and center child buttons horizontally. */
+  #layoutmenu {
+    box-sizing: border-box;
+    width: 56px;
+
+    align-items: center;
+    align-content: center;
+  }
+
+  #layoutmenu > .tbtn {
+    align-self: center;
+    flex-shrink: 0;
+
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  /* TOOLS / ZTOOLS: align all direct children to the same vertical center line. */
+  #edittools,
+  #zoomtools {
+    align-items: center !important;
+  }
+
+  #edittools > *,
+  #zoomtools > * {
+    align-self: center;
+
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  /* Bottom drag handle follows the current scaled button width. */
+  #edittools > .draghandle,
+  #zoomtools > .draghandle {
+    box-sizing: border-box;
+
+    width: var(--tool-size, 44px) !important;
+    min-width: var(--tool-size, 44px) !important;
+    max-width: var(--tool-size, 44px) !important;
+  }
+
+  /* Center the zoom percentage display and brush thickness control as well. */
+  #zoomval,
+  #brushcontrol {
+    box-sizing: border-box;
+    width: var(--tool-size, 44px) !important;
+    align-self: center;
+  }
+
+  /* Mode switch button: keep the existing reveal/collapse animation. */
+  #zoomtools .tbtn.mode-switch {
+    background: var(--mode-bg) !important;
+    color: var(--mode-fg) !important;
+
+    outline: 2px solid var(--mode-border);
+    outline-offset: -2px;
+  }
+
+  /* Mode 0: blue. */
+  #zoomtools .mode-switch[data-mode-state="0"] {
+    --mode-bg: rgba(155, 205, 255, .88);
+    --mode-hover: rgba(180, 220, 255, .98);
+    --mode-fg: #123e66;
+    --mode-border: rgba(43, 108, 176, .85);
+  }
+
+  /* Mode 1: green. */
+  #zoomtools .mode-switch[data-mode-state="1"] {
+    --mode-bg: rgba(150, 225, 180, .88);
+    --mode-hover: rgba(180, 240, 200, .98);
+    --mode-fg: #174c32;
+    --mode-border: rgba(35, 135, 80, .85);
+  }
+
+  /* Mode 2: orange. */
+  #zoomtools .mode-switch[data-mode-state="2"] {
+    --mode-bg: rgba(255, 205, 135, .90);
+    --mode-hover: rgba(255, 225, 170, .98);
+    --mode-fg: #68400b;
+    --mode-border: rgba(190, 120, 25, .85);
+  }
+
+  /* Mode 3: purple. */
+  #zoomtools .mode-switch[data-mode-state="3"] {
+    --mode-bg: rgba(210, 180, 245, .90);
+    --mode-hover: rgba(230, 205, 255, .98);
+    --mode-fg: #50316e;
+    --mode-border: rgba(130, 80, 180, .85);
+  }
+
+  #zoomtools .tbtn.mode-switch:hover {
+    background: var(--mode-hover) !important;
+  }
+
+  /* Keep keyboard focus clearly visible. */
+  #zoomtools .tbtn.mode-switch:focus-visible {
+    outline: 3px solid var(--mode-fg);
+    outline-offset: -3px;
+  }
+
+  /* Animation is controlled by JavaScript; CSS only defines the final visible states. */
+  #panel {
+    display: block;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transform: none;
+    animation: none;
+    transition: none;
+  }
+
+  #panel.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+
+    transform: none;
+    transition: none;
+  }
+
+  /* Keep visible while collapsing, but stop receiving clicks immediately. */
+  #panel.closing,
+  #panel.closing * {
+    pointer-events: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #panel,
+    #panel.show {
+      transition: none !important;
+    }
+  }
+
+  /* hidden must take precedence over toolbar existing display/animation rules. */
+  #edittools > [hidden] {
+    display: none !important;
+  }
+
+  </style>
+  <link rel="stylesheet" href="settings-controls.css" />
+</head>
+<body>
+  <iframe
+    id="viewer"
+    src="pdfjs/web/viewer.html?file=../../assets/default.pdf#pagemode=none&zoom=page-width"
+    allow="fullscreen"
+    allowfullscreen
+  ></iframe>
+  <div id="hint"></div>
+  <button id="pageinfo">- / -</button>
+  <button id="layoutedit"></button>
+  <div id="layoutmenu"></div>
+  <div id="edittools">
+    <button
+      id="draghandle"
+      class="dock-main ico"
+      type="button"
+      aria-label=""
+    ></button>
+  </div>
+
+  <div id="zoomtools">
+    <button
+      id="zoomhandle"
+      class="dock-main ico"
+      type="button"
+      aria-label=""
+    ></button>
+
+    <div id="zoomval">100%</div>
+  </div>
+  <div id="panel"></div>
+  <div id="findbar">
+    <input id="findinput" type="text" placeholder="" />
+    <span id="findcount"></span>
+    <button class="fbtn" id="findprev"></button>
+    <button class="fbtn" id="findnext"></button>
+    <button class="fbtn" id="findclose"></button>
+  </div>
+  <div id="orbit">
+    <button id="fab" class="ico">&#xE706;</button>
+    <input type="hidden" id="colorpick" value="#8e2121" />
+  </div>
+  <div id="brushpalette" hidden role="dialog" aria-label="">
+    <div class="palette-heading">
+      <span></span>
+      <button
+        id="paletteclose"
+        type="button"
+        aria-label=""
+      >×</button>
+    </div>
+
+    <div class="palette-section-title"></div>
+    <div id="paletteswatches"></div>
+
+    <div class="palette-section-title"></div>
+    <div id="paletterecents"></div>
+    <div id="paletterecentempty"></div>
+
+    <button id="paletteeyedropper" type="button"></button>
+
+    <div class="palette-picker-row">
+      <label for="palettepicker"></label>
+
+      <input
+        id="palettepicker"
+        type="color"
+        value="#8e2121"
+        aria-label=""
+      />
+    </div>
+
+    <form id="paletteform">
+      <label for="palettehex"></label>
+
+      <div class="palette-custom">
+        <input
+          id="palettehex"
+          type="text"
+          value="#8e2121"
+          maxlength="7"
+          pattern="#[0-9a-fA-F]{6}"
+          placeholder="#ff0000"
+          spellcheck="false"
+          required
+          aria-label=""
+        />
+        <button type="submit"></button>
+      </div>
+    </form>
+  </div>
+  <script src="pdf-lib.min.js"></script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

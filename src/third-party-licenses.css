@@ -1,0 +1,133 @@
+#pdfThirdPartyLicenses {
+  box-sizing: border-box;
+  width: min(860px, calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
+  margin: auto;
+  padding: 20px;
+  border: 1px solid var(--app-ui-border, rgba(100, 115, 135, .35));
+  border-radius: 14px;
+  background: var(--app-ui-panel, #f7f9fc);
+  color: var(--app-ui-text, #182330);
+  box-shadow: 0 16px 60px rgba(0, 0, 0, .3);
+  font: 14px/1.6 sans-serif;
+}
+#pdfThirdPartyLicenses[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#pdfThirdPartyLicenses::backdrop { background: rgba(12, 20, 32, .45); }
+#pdfThirdPartyLicenses .tplHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#pdfThirdPartyLicenses h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 20px;
+}
+#pdfThirdPartyLicenses .tplContent {
+  overflow: auto;
+  min-height: 120px;
+  max-height: 60vh;
+  padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#pdfThirdPartyLicenses .tplSection {
+  padding: 14px;
+  border: 1px solid var(--app-ui-border, #dce3ed);
+  border-radius: 9px;
+  background: var(--app-ui-field, #fff);
+}
+#pdfThirdPartyLicenses .tplSection h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+#pdfThirdPartyLicenses .tplNote {
+  margin: 4px 0;
+  color: var(--app-ui-text, #334155);
+  font-size: 13px;
+}
+#pdfThirdPartyLicenses .tplError {
+  margin: 8px 0 0;
+  color: #b42318;
+  font-size: 13px;
+}
+html[data-app-theme="dark"] #pdfThirdPartyLicenses .tplError { color: #ffb4ab; }
+#pdfThirdPartyLicenses .tplLoading {
+  color: var(--app-ui-muted, #4f6177);
+}
+#pdfThirdPartyLicenses .tplList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+#pdfThirdPartyLicenses .tplItem {
+  border: 1px solid var(--app-ui-border, #e2e8f0);
+  border-radius: 8px;
+  background: var(--app-ui-panel, #f8fafc);
+  padding: 0 10px;
+}
+#pdfThirdPartyLicenses .tplItem > summary {
+  cursor: pointer;
+  padding: 8px 0;
+  font-weight: 600;
+  word-break: break-all;
+}
+#pdfThirdPartyLicenses .tplLicenseText {
+  margin: 0 0 10px;
+  padding: 10px;
+  overflow: auto;
+  max-height: 40vh;
+  border: 1px solid var(--app-ui-border, #e2e8f0);
+  border-radius: 6px;
+  background: var(--app-ui-field, #fff);
+  color: var(--app-ui-text, #111827);
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#pdfThirdPartyLicenses .tplTextBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#pdfThirdPartyLicenses .tplFooter {
+  display: flex;
+  justify-content: flex-end;
+}
+#pdfThirdPartyLicenses button {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 7px;
+}
+#pdfThirdPartyLicenses .tplBack,
+#pdfThirdPartyLicenses .tplBackSecondary {
+  padding: 6px 12px;
+  border: 1px solid var(--app-ui-border, #cbd5e1);
+  background: var(--app-ui-hover, #eef2f7);
+  color: var(--app-ui-text, #182330);
+}
+#pdfThirdPartyLicenses .tplBack:hover,
+#pdfThirdPartyLicenses .tplBackSecondary:hover {
+  background: var(--app-ui-hover, #e2e8f0);
+}
+#pdfThirdPartyLicenses .tplClose {
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 25px;
+}
+#pdfThirdPartyLicenses .tplClose:hover {
+  background: var(--app-ui-hover, #e5ebf3);
+}
+#pdfThirdPartyLicenses :focus-visible {
+  outline: 2px solid #2b6cb0;
+  outline-offset: 3px;
+}
+@media print { #pdfThirdPartyLicenses { display: none !important; } }

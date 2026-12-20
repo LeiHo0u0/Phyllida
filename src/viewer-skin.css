@@ -1,0 +1,555 @@
+@keyframes sbIn {
+  from { transform: translateX(-28px); opacity: 0; }
+  to   { transform: translateX(0);     opacity: 1; }
+}
+
+
+#viewerContainer, #mainContainer {
+  transition: inset-inline-start .3s cubic-bezier(.2,.8,.2,1),
+              margin-inline-start .3s cubic-bezier(.2,.8,.2,1),
+              left .3s cubic-bezier(.2,.8,.2,1),
+              width .3s cubic-bezier(.2,.8,.2,1) !important;
+}
+
+/* Disable transitions while the sidebar is being resized for immediate response. */
+#outerContainer.viewsManagerResizing #viewsManager,
+#outerContainer.viewsManagerResizing #viewerContainer,
+#outerContainer.viewsManagerResizing #mainContainer {
+  transition: none !important;
+  animation: none !important;
+}
+
+
+#outerContainer.sidebarResizing #sidebarContainer,
+#outerContainer.sidebarResizing #viewerContainer,
+#outerContainer.sidebarResizing #viewsManager {
+  transition: none !important;
+}
+#sidebarContainer, #viewsManager {
+  background: rgba(30,32,38,.82) !important;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-right: 1px solid rgba(255,255,255,.25) !important;
+  border-radius: 0 12px 12px 0;
+  box-shadow: 4px 0 18px rgba(0,0,0,.35) !important;
+  overflow: hidden;
+  transition-timing-function: ease !important;
+}
+.thumbnail .thumbnailImage {
+  border-radius: 6px !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,.45) !important;
+  border: 0 !important;
+}
+.thumbnail > .thumbnailSelectionRing { border-radius: 10px !important; transition: background .15s; }
+.thumbnail:hover > .thumbnailSelectionRing { background: rgba(43,108,176,.45) !important; }
+.thumbnail.selected > .thumbnailSelectionRing { background: rgba(255,200,60,.6) !important; }
+#sidebarContainer .toolbarButton, #viewsManager .toolbarButton {
+  border-radius: 8px !important; transition: background .15s;
+}
+#sidebarContainer .toolbarButton.toggled, #viewsManager .toolbarButton.toggled {
+  background: rgba(43,108,176,.7) !important;
+}
+#sidebarContent::-webkit-scrollbar, #viewsManagerContent::-webkit-scrollbar { width: 8px; }
+#sidebarContent::-webkit-scrollbar-thumb, #viewsManagerContent::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,.3); border-radius: 4px;
+}
+
+#layoutedit:not(.show) + #layoutmenu .tbtn {
+  opacity: 0 !important;
+  transform: translateY(14px) scale(.6) !important;
+  pointer-events: none !important;
+}
+
+#pagejump {
+  width: min(280px, calc(100vw - 48px));
+  box-sizing: border-box;
+  padding: 20px;
+  border: 1px solid rgba(255,255,255,.6);
+  border-radius: 16px;
+  background: rgba(245,248,252,.94);
+  color: #111;
+  font: 14px sans-serif;
+  box-shadow: 0 8px 32px rgba(0,0,0,.3);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+#pagejump::backdrop {
+  background: rgba(0,0,0,.25);
+}
+
+#pagejump label {
+  display: block;
+  margin-bottom: 14px;
+}
+
+#pagejump .jump-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#pagejumpinput {
+  width: 100px;
+  padding: 8px 10px;
+  border: 1px solid rgba(43,108,176,.4);
+  border-radius: 8px;
+  font: inherit;
+}
+
+#pagejump .jump-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+#pagejump button {
+  padding: 8px 14px;
+  border: 1px solid rgba(43,108,176,.3);
+  border-radius: 8px;
+  background: rgba(43,108,176,.12);
+  color: #111;
+  cursor: pointer;
+}
+
+#pagejump button:hover {
+  background: rgba(43,108,176,.25);
+}
+
+/*
+ * Keep the native toolbar container because the newer page thumbnail sidebar
+ * is mounted inside it.
+ */
+#toolbarContainer {
+  display: block !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  padding-block: 0 !important;
+  border: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Keep the parent path to #viewsManager but remove the top placeholder space. */
+#toolbarViewer,
+#toolbarViewerLeft {
+  height: 0 !important;
+  min-height: 0 !important;
+  padding-block: 0 !important;
+  overflow: visible !important;
+}
+
+/*
+ * Keep only the sidebar in the left group.
+ * Do not hide #toolbarViewerLeft itself.
+ */
+#toolbarViewerLeft > :not(#viewsManager) {
+  display: none !important;
+}
+
+/* Hide native controls in the middle and right toolbar groups. */
+#toolbarViewerMiddle,
+#toolbarViewerRight {
+  display: none !important;
+}
+
+/* Let PDF content fill the top space. */
+#viewerContainer {
+  top: 0 !important;
+  inset-block-start: 0 !important;
+}
+
+/* When closed, the entire sidebar container should not take space or show a background. */
+#sidebarContainer[hidden],
+#viewsManager[hidden] {
+  display: none !important;
+}
+
+/*
+ * Legacy Ink/Highlight boxes are display-only and must not receive mouse/touch
+ * hit-testing in reading or editing modes.
+ *
+ * Apply to child elements too, in case internal/resizer nodes set
+ * pointer-events: auto.
+ */
+#viewer .annotationEditorLayer .inkEditor,
+#viewer .annotationEditorLayer .inkEditor *,
+#viewer .annotationEditorLayer .highlightEditor,
+#viewer .annotationEditorLayer .highlightEditor * {
+  pointer-events: none !important;
+}
+
+/* Drawing and outline SVG layers must not block interactions underneath. */
+#viewer .canvasWrapper > .draw,
+#viewer .canvasWrapper > .draw *,
+#viewer .canvasWrapper > .highlightOutline,
+#viewer .canvasWrapper > .highlightOutline * {
+  pointer-events: none !important;
+}
+
+/* Preserve the original outline offset; outline visibility is defined below. */
+html:not(.custom-edit-mode) #viewer .annotationEditorLayer :is(.inkEditor, .highlightEditor),
+html.custom-edit-mode.custom-stroke-move #viewer .annotationEditorLayer :is(.inkEditor, .highlightEditor) {
+  outline-offset: 0;
+}
+/* Move gestures are handled by main.js. */
+html.custom-edit-mode.custom-stroke-move
+#viewer .annotationEditorLayer .custom-moving-stroke {
+  outline: 2px solid #2b6cb0 !important;
+}
+html.custom-stroke-move #viewerContainer,
+html.custom-stroke-move #viewerContainer * {
+  cursor: pointer !important;
+}
+html.custom-stroke-move .textLayer {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  touch-action: none !important;
+}
+
+/*
+ * Hide Ink/Highlight editor boxes in all modes, including reading, drawing,
+ * Move mode, and while dragging.
+ */
+html:root
+  #viewer .annotationEditorLayer :is(.inkEditor, .highlightEditor),
+html:root.custom-edit-mode
+  #viewer .annotationEditorLayer :is(.inkEditor, .highlightEditor),
+html:root.custom-edit-mode.custom-stroke-move
+  #viewer .annotationEditorLayer :is(.inkEditor, .highlightEditor) {
+  --unfocus-outline: none !important;
+  --hover-outline: none !important;
+  --hover-outline-around: none !important;
+  --focus-outline-around: none !important;
+  --editor-selection-outline: none !important;
+
+  border-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Hide editor pseudo-element outlines. */
+html:root
+  #viewer .annotationEditorLayer
+  :is(.inkEditor, .highlightEditor)::before,
+html:root
+  #viewer .annotationEditorLayer
+  :is(.inkEditor, .highlightEditor)::after {
+  display: none !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Hide standalone highlight outlines while keeping the fill. */
+html:root #viewer .canvasWrapper .highlightOutline {
+  display: none !important;
+}
+
+/* Highlight notes: external CSS only, compatible with style-src 'self'. */
+#customHighlightNote {
+  position: fixed;
+  z-index: 2147483646;
+  box-sizing: border-box;
+  width: min(320px, calc(100vw - 20px));
+  max-height: calc(100vh - 20px);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid rgba(120, 110, 65, .28);
+  border-radius: 10px;
+  background: #fffde9;
+  color: #262626;
+  box-shadow: 0 5px 22px rgba(0, 0, 0, .2);
+  font: 14px/1.5 sans-serif;
+  user-select: text;
+  pointer-events: auto;
+}
+#customHighlightNote[hidden] { display: none !important; }
+#customHighlightNote .noteHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+#customHighlightNote button {
+  border: 0;
+  border-radius: 5px;
+  padding: 0 7px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: 22px/1.2 sans-serif;
+}
+#customHighlightNote button:hover { background: rgba(0, 0, 0, .08); }
+#customHighlightNote textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 110px;
+  max-height: 45vh;
+  resize: vertical;
+  padding: 8px;
+  border: 1px solid #c9bc7a;
+  border-radius: 5px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  line-height: 1.5;
+  user-select: text;
+}
+#customHighlightNote textarea[readonly] {
+  border-color: transparent;
+  background: transparent;
+  resize: none;
+}
+#customHighlightNote textarea:focus {
+  outline: 2px solid #2b6cb0;
+  outline-offset: 1px;
+}
+#customHighlightNote .noteStatus {
+  margin: 8px 0 0;
+  color: #68614c;
+  font-size: 12px;
+}
+/* Highlight clicks are handled by geometric hit-testing, not native popup triggers. */
+html.custom-highlight-notes #viewer .annotationLayer .highlightAnnotation,
+html.custom-highlight-notes #viewer .annotationLayer .highlightAnnotation * {
+  pointer-events: none !important;
+}
+/* Use the highlight itself instead of PDF.js floating comment buttons. */
+html.custom-highlight-notes #viewer .annotationCommentButton {
+  display: none !important;
+}
+@media print {
+  #customHighlightNote { display: none !important; }
+}
+
+/* Hide the native floating edit toolbar in all modes. */
+html .editToolbar {
+  display: none !important;
+}
+
+/* Hide Ink/Highlight resize handles when selected. */
+html #viewer .annotationEditorLayer
+  :is(.inkEditor, .highlightEditor) .resizers,
+html #viewer .annotationEditorLayer
+  :is(.inkEditor, .highlightEditor) .resizer {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* In Move mode, touch is handled by stroke tools to avoid browser page zoom/pan taking precedence. */
+html.custom-stroke-move #viewerContainer,
+html.custom-stroke-move #viewer .page,
+html.custom-stroke-move #viewer .page * {
+  touch-action: none !important;
+}
+
+/* FreeText is manipulation-only while Move is on. */
+html.custom-stroke-move #viewer .annotationEditorLayer .freeTextEditor,
+html.custom-stroke-move #viewer .annotationEditorLayer .freeTextEditor * {
+  pointer-events: none !important;
+}
+html.custom-stroke-move #viewer .annotationEditorLayer .freeTextEditor {
+  border-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+html.custom-stroke-move #viewer .annotationEditorLayer .freeTextEditor::before,
+html.custom-stroke-move #viewer .annotationEditorLayer .freeTextEditor::after,
+html.custom-stroke-move #viewer .annotationEditorLayer .freeTextEditor .resizers,
+html.custom-stroke-move #viewer .annotationEditorLayer .freeTextEditor .resizer,
+html.custom-stroke-move #viewer .annotationEditorLayer .freeTextEditor .editToolbar {
+  display: none !important;
+}
+
+html.custom-stroke-move,
+html.custom-stroke-move body,
+html.custom-stroke-move #viewerContainer,
+html.custom-stroke-move #viewer,
+html.custom-stroke-move #viewer .page,
+html.custom-stroke-move #viewer .page * {
+  touch-action: none !important;
+  overscroll-behavior: none;
+}
+
+html.custom-stroke-move #viewer {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+/* Sidebar docking: shift only the PDF viewport. */
+html.custom-sidebar-layout {
+  --custom-sidebar-offset: 0px;
+}
+/* Keep the sidebar's parent fixed; shift ONLY the PDF viewport, avoiding a double offset. */
+html.custom-sidebar-layout #outerContainer #mainContainer {
+  inset-inline-start: 0 !important;
+  left: 0 !important;
+  margin-inline-start: 0 !important;
+  inset-inline-end: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box;
+}
+html.custom-sidebar-layout #outerContainer #viewerContainer {
+  inset-inline-start: var(--custom-sidebar-offset) !important;
+  left: var(--custom-sidebar-offset) !important;
+  inset-inline-end: 0 !important;
+  right: 0 !important;
+  width: auto !important;
+  margin-inline-start: 0 !important;
+  margin-inline-end: 0 !important;
+}
+#customSidebarLayoutOption {
+  position: absolute;
+  inset-inline-start: 10px;
+  inset-block-end: 10px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  max-width: calc(100% - 20px);
+  padding: 5px 8px;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 6px;
+  background: rgba(30,32,38,.96);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,.2);
+  font: 12px/1.4 sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+#customSidebarLayoutOption input {
+  appearance: auto;
+  -webkit-appearance: checkbox;
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  margin: 0;
+  accent-color: #63a9ef;
+  cursor: pointer;
+}
+#customSidebarLayoutOption input:focus-visible {
+  outline: 2px solid #8ac6ff;
+  outline-offset: 2px;
+}
+#customSidebarLayoutOption span { overflow: hidden; text-overflow: ellipsis; }
+@media print { #customSidebarLayoutOption { display: none !important; } }
+
+/* Keep the existing controller's internal element for settings synchronization. */
+html #customSidebarLayoutOption {
+  display: none !important;
+}
+
+/* Eraser cursor: external CSS for the PDF iframe. */
+html.custom-eraser-on #viewerContainer,
+html.custom-eraser-on #viewerContainer * {
+  cursor: none !important;
+  touch-action: none !important;
+}
+#customEraserCursor {
+  position: fixed;
+  z-index: 2147483647;
+  box-sizing: border-box;
+  border: 2px solid #2b6cb0;
+  border-radius: 50%;
+  background: rgba(120, 185, 255, .18);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+#customEraserCursor[hidden] { display: none !important; }
+#customEraserCursor::after {
+  content: attr(data-count);
+  position: absolute;
+  left: calc(100% + 5px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #123e66;
+  color: white;
+  font: 11px sans-serif;
+}
+#customEraserCursor[data-count="0"]::after { display: none; }
+
+/* Draw/brush cursor: circle reflecting brush size in INK mode. */
+html.custom-draw-on #viewerContainer,
+html.custom-draw-on #viewerContainer * {
+  cursor: none !important;
+  touch-action: none !important;
+}
+#customDrawCursor {
+  position: fixed;
+  z-index: 2147483647;
+  box-sizing: border-box;
+  border: 2px solid rgba(43, 108, 176, .9);
+  border-radius: 50%;
+  background: rgba(120, 185, 255, .08);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+#customDrawCursor[hidden] { display: none !important; }
+
+/* Page overview thumbnail page-number badge glass effect (when glass mode is on). */
+html[data-ui-glass="on"] #thumbnailsView .thumbnail > .thumbnailImageContainer::after {
+  background: rgba(var(--popup-glass-rgb, 247,249,252), .55) !important;
+  color: var(--glass-fg, #182330) !important;
+  border-color: var(--glass-edge, rgba(255,255,255,.65)) !important;
+  -webkit-backdrop-filter: var(--glass-filter, blur(12px) saturate(140%)) !important;
+  backdrop-filter: var(--glass-filter, blur(12px) saturate(140%)) !important;
+}
+html[data-ui-glass="on"] #thumbnailsView .thumbnail:has([aria-current="page"]):not(.isDragging) > .thumbnailImageContainer::after {
+  background: var(--glass-primary, rgba(43,108,176,.72)) !important;
+  color: #fff !important;
+  border-color: var(--glass-edge, rgba(255,255,255,.65)) !important;
+  -webkit-backdrop-filter: var(--glass-filter, blur(12px) saturate(140%)) !important;
+  backdrop-filter: var(--glass-filter, blur(12px) saturate(140%)) !important;
+}
+
+/* PDF.js page number / "x of x" indicators in viewer when glass mode is on. */
+html[data-ui-glass="on"] #pageNumber,
+html[data-ui-glass="on"] #numPages,
+html[data-ui-glass="on"] .toolbarLabel,
+html[data-ui-glass="on"] .toolbarField.pageNumber {
+  background: rgba(var(--popup-glass-rgb, 247,249,252), .45) !important;
+  color: var(--glass-fg, #182330) !important;
+  border-color: var(--glass-edge, rgba(255,255,255,.65)) !important;
+  -webkit-backdrop-filter: var(--glass-filter, blur(12px) saturate(140%)) !important;
+  backdrop-filter: var(--glass-filter, blur(12px) saturate(140%)) !important;
+  border-radius: 6px;
+}
+
+/* Spread mode: first single page aligned to outer right, last single to outer left. */
+.spread.pdf-spread-first-single,
+.spread.pdf-spread-last-single {
+  display: flex !important;
+  justify-content: center !important;
+}
+.spread.pdf-spread-first-single .page,
+.spread.pdf-spread-last-single .page {
+  margin-inline: var(--spreadHorizontalWrapped-margin-LR, 8px) !important;
+}
+.spread.pdf-spread-first-single .page {
+  transform: translateX(calc(50% + var(--spreadHorizontalWrapped-margin-LR, 8px))) !important;
+}
+.spread.pdf-spread-last-single .page {
+  transform: translateX(calc(-1 * (50% + var(--spreadHorizontalWrapped-margin-LR, 8px)))) !important;
+}
+
+/* Pen/touch highlight: block browser pan; JS handles selection. */
+.textLayer.highlighting,
+.textLayer.highlighting span,
+.textLayer.highlighting br {
+  touch-action: none !important;
+}
+.page:has(.textLayer.highlighting) .annotationEditorLayer {
+  touch-action: none !important;
+}
+html:has(.textLayer.highlighting) #viewerContainer {
+  overflow: hidden !important;
+}

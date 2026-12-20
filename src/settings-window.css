@@ -1,0 +1,464 @@
+﻿#pdfAppSettings {
+  box-sizing: border-box;
+  width: min(50vw, calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  margin: auto;
+  padding: 22px;
+  border: 1px solid rgba(100,115,135,.35);
+  border-radius: 14px;
+  background: #f7f9fc;
+  color: #182330;
+  box-shadow: 0 16px 60px rgba(0,0,0,.3);
+  font: 14px/1.6 sans-serif;
+}
+#pdfAppSettings::backdrop { background: rgba(12,20,32,.45); }
+#pdfAppSettings header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+#pdfAppSettings h2 { margin:0; font-size:21px; }
+#pdfAppSettings h3 { margin:0 0 12px; font-size:15px; }
+#pdfAppSettings section[data-settings-category="files"] .settingsCheckRow > span:empty,
+#pdfAppSettings section[data-settings-category="editing"] .settingsCheckRow > span:empty { display:none; }
+#pdfAppSettings .settingsIntro { color:#5b6776; margin:10px 0 18px; }
+#pdfAppSettings section { padding:16px; border:1px solid #dce3ed; border-radius:9px; background:white; }
+#pdfAppSettings section:has(button[role="switch"]) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:repeat(10, auto);
+  column-gap:16px;
+  align-items:center;
+}
+#pdfAppSettings section:has(button[role="switch"]) > * { grid-column:1; min-width:0; }
+#pdfAppSettings section:has(button[role="switch"]) .settingsCheckRow:has(button[role="switch"]),
+#pdfAppSettings section:has(button[role="switch"]) .powerSavingRow:has(button[role="switch"]),
+#pdfAppSettings section:has(button[role="switch"]) .colorModeRow:has(button[role="switch"]),
+#pdfAppSettings section:has(button[role="switch"]) .glassEffectRow:has(button[role="switch"]) {
+  display:contents;
+}
+#pdfAppSettings section:has(button[role="switch"]) .settingsCheckRow:has(button[role="switch"]) > :not(button[role="switch"]),
+#pdfAppSettings section:has(button[role="switch"]) .powerSavingRow:has(button[role="switch"]) > :not(button[role="switch"]),
+#pdfAppSettings section:has(button[role="switch"]) .colorModeRow:has(button[role="switch"]) > :not(button[role="switch"]),
+#pdfAppSettings section:has(button[role="switch"]) .glassEffectRow:has(button[role="switch"]) > :not(button[role="switch"]) {
+  grid-column:1; min-width:0;
+}
+#pdfAppSettings section:has(button[role="switch"]) button[role="switch"] {
+  grid-column:2;
+  grid-row:1 / -1;
+  align-self:center;
+  justify-self:end;
+  margin:0;
+}
+#pdfAppSettings #pdfQuickFlipSection .quickFlipSwitchRow > h3 { grid-row:1; }
+#pdfAppSettings #pdfQuickFlipSection > .settingsHelp { grid-row:2; }
+#pdfAppSettings #pdfSidebarSection .sidebarSwitchRow > h3 { grid-row:1; }
+#pdfAppSettings #pdfSidebarSection > .settingsHelp { grid-row:2; }
+#pdfAppSettings #pdfSidebarSection > .settingsStatus { grid-row:3; }
+#pdfAppSettings .settingsCheckRow { display:flex; align-items:center; gap:10px; cursor:pointer; }
+#pdfAppSettings input[type="checkbox"] { width:16px; height:16px; margin:0; accent-color:#2b6cb0; }
+#pdfAppSettings .settingsHelp { margin:9px 0 0; color:#647184; font-size:12px; }
+#pdfAppSettings .settingsHelp:empty { display:none; }
+#pdfAppSettings .settingsStatus { min-height:0; margin:0; color:#4f6177; font-size:12px; }
+#pdfAppSettings .settingsStatus:not(:empty) { min-height:1.6em; margin:15px 0 0; }
+#pdfAppSettings footer { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:16px; }
+#pdfAppSettings .settingsFooterStart { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+#pdfAppSettings .settingsFooterEnd { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+#pdfAppSettings .settingsResetButton { padding:7px 14px; border:1px solid #c0392b; background:#fff; color:#b42318; }
+#pdfAppSettings .settingsResetButton:hover { background:#fff5f5; color:#912018; }
+#pdfAppSettings button { font:inherit; cursor:pointer; border-radius:7px; }
+#pdfAppSettings .settingsClose { padding:0 8px; border:0; background:transparent; color:inherit; font-size:25px; }
+#pdfAppSettings .settingsClose:hover { background:#e5ebf3; }
+#pdfAppSettings .settingsDone { padding:7px 20px; border:1px solid #245f9e; background:#2b6cb0; color:white; }
+#pdfAppSettings .settingsTextButton {
+  padding: 0;
+  border: 0;
+  background: transparent !important;
+  background-image: none !important;
+  color: #245f9e;
+  text-decoration: underline;
+  border-radius: 0;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+#pdfAppSettings .settingsTextButton:hover { color:#1a4a7a; background:transparent !important; }
+#pdfAppSettings :focus-visible { outline:2px solid #2b6cb0; outline-offset:3px; }
+#pdfAppSettings .is-setting-disabled { color: #98a2b3; }
+#pdfAppSettings .is-setting-disabled button[role="switch"]:disabled { cursor: not-allowed; }
+@media print { #pdfAppSettings { display:none !important; } }
+
+/* Append to the END of settings-window.css; leave existing styles in place. */
+#pdfAppSettings .sidebarSwitchRow {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  min-height:30px;
+}
+#pdfAppSettings .sidebarSwitchRow > span,
+#pdfAppSettings .sidebarSwitchRow > h3 { flex:1; order:1; margin:0; }
+#pdfAppSettings button#settingsSidebarDocked {
+  position:relative;
+  display:inline-block;
+  box-sizing:border-box;
+  flex:0 0 48px;
+  order:2;
+  width:48px;
+  min-width:48px;
+  height:26px;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:999px;
+  background:#8996a7;
+  cursor:pointer;
+  touch-action:none;
+}
+#pdfAppSettings button#settingsSidebarDocked[aria-checked="true"] { background:#2b6cb0; }
+#pdfAppSettings #settingsSidebarDocked .sidebarSwitchThumb {
+  position:absolute;
+  width:20px;
+  height:20px;
+  top:3px;
+  left:3px;
+  border-radius:50%;
+  background:white;
+  box-shadow:0 1px 3px rgba(0,0,0,.25);
+  transform:translateX(var(--sidebar-thumb-x,0px));
+  transition:transform 150ms ease;
+  pointer-events:none;
+}
+#pdfAppSettings #settingsSidebarDocked[aria-checked="true"] .sidebarSwitchThumb {
+  transform:translateX(var(--sidebar-thumb-x,22px));
+}
+#pdfAppSettings button#settingsSidebarDocked:focus-visible { outline:2px solid #6ba8f0;outline-offset:3px; }
+/* Match the other two switches when glass is enabled/disabled. */
+html[data-ui-glass] #pdfAppSettings button#settingsSidebarDocked {
+  background:var(--glass-button-bg,#8996a7) !important;
+  -webkit-backdrop-filter:var(--glass-filter,none) !important;
+  backdrop-filter:var(--glass-filter,none) !important;
+}
+html[data-ui-glass] #pdfAppSettings button#settingsSidebarDocked[aria-checked="true"] {
+  background:var(--glass-primary,#2b6cb0) !important;
+}
+@media(prefers-reduced-motion:reduce) {
+  #pdfAppSettings #settingsSidebarDocked .sidebarSwitchThumb { transition:none; }
+}
+
+#pdfAppSettings .languageSettingsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+#pdfAppSettings .languageSettingsRow label {
+  flex: 1 1 100px;
+}
+
+#pdfAppSettings #pdfLanguageSelect {
+  box-sizing: border-box;
+  flex: 0 1 240px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--app-ui-border, #cbd5e1);
+  border-radius: 7px;
+  background: var(--app-ui-field, #fff);
+  color: var(--app-ui-text, #182330);
+  font: inherit;
+}
+#pdfAppSettings .settingsNumberInput {
+  box-sizing: border-box;
+  width: 96px;
+  padding: 7px 10px;
+  border: 1px solid var(--app-ui-border, #cbd5e1);
+  border-radius: 7px;
+  background: var(--app-ui-field, #fff);
+  color: var(--app-ui-text, #182330);
+  font: inherit;
+}
+
+#pdfAppSettings .settingsActionRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#pdfAppSettings .settingsActionButton {
+  padding: 8px 14px;
+  border: 1px solid #245f9e;
+  border-radius: 7px;
+  background: #2b6cb0;
+  color: #fff;
+}
+
+
+
+#pdfAppSettings .quickFlipSwitchRow {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  min-height:30px;
+}
+#pdfAppSettings .quickFlipSwitchRow > span,
+#pdfAppSettings .quickFlipSwitchRow > h3 { flex:1; order:1; margin:0; }
+#pdfAppSettings button#settingsQuickFlipEnabled {
+  position:relative;
+  display:inline-block;
+  box-sizing:border-box;
+  flex:0 0 48px;
+  order:2;
+  width:48px;
+  min-width:48px;
+  height:26px;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:999px;
+  background:#8996a7;
+  cursor:pointer;
+  touch-action:none;
+}
+#pdfAppSettings button#settingsQuickFlipEnabled[aria-checked="true"] { background:#2b6cb0; }
+#pdfAppSettings #settingsQuickFlipEnabled .quickFlipSwitchThumb {
+  position:absolute;
+  width:20px;
+  height:20px;
+  top:3px;
+  left:3px;
+  border-radius:50%;
+  background:white;
+  box-shadow:0 1px 3px rgba(0,0,0,.25);
+  transform:translateX(var(--quickflip-thumb-x,0px));
+  transition:transform 150ms ease;
+  pointer-events:none;
+}
+#pdfAppSettings #settingsQuickFlipEnabled[aria-checked="true"] .quickFlipSwitchThumb {
+  transform:translateX(var(--quickflip-thumb-x,22px));
+}
+html[data-ui-glass] #pdfAppSettings button#settingsQuickFlipEnabled {
+  background:var(--glass-button-bg,#8996a7) !important;
+  -webkit-backdrop-filter:var(--glass-filter,none) !important;
+  backdrop-filter:var(--glass-filter,none) !important;
+}
+html[data-ui-glass] #pdfAppSettings button#settingsQuickFlipEnabled[aria-checked="true"] {
+  background:var(--glass-primary,#2b6cb0) !important;
+}
+
+
+#pdfAppSettings .autoSaveSwitchRow {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  min-height:30px;
+}
+#pdfAppSettings .autoSaveSwitchRow > span { flex:1; order:1; }
+#pdfAppSettings button#settingsAutoSaveEnabled {
+  position:relative;
+  display:inline-block;
+  box-sizing:border-box;
+  flex:0 0 48px;
+  order:2;
+  width:48px;
+  min-width:48px;
+  height:26px;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:999px;
+  background:#8996a7;
+  cursor:pointer;
+  touch-action:none;
+}
+#pdfAppSettings button#settingsAutoSaveEnabled:disabled {
+  cursor:not-allowed;
+  opacity:0.85;
+}
+#pdfAppSettings button#settingsAutoSaveEnabled[aria-checked="true"] { background:#2b6cb0; }
+#pdfAppSettings #settingsAutoSaveEnabled .autoSaveSwitchThumb {
+  position:absolute;
+  width:20px;
+  height:20px;
+  top:3px;
+  left:3px;
+  border-radius:50%;
+  background:white;
+  box-shadow:0 1px 3px rgba(0,0,0,.25);
+  transform:translateX(var(--autosave-thumb-x,0px));
+  transition:transform 150ms ease;
+  pointer-events:none;
+}
+#pdfAppSettings #settingsAutoSaveEnabled[aria-checked="true"] .autoSaveSwitchThumb {
+  transform:translateX(var(--autosave-thumb-x,22px));
+}
+html[data-ui-glass] #pdfAppSettings button#settingsAutoSaveEnabled {
+  background:var(--glass-button-bg,#8996a7) !important;
+  -webkit-backdrop-filter:var(--glass-filter,none) !important;
+  backdrop-filter:var(--glass-filter,none) !important;
+}
+html[data-ui-glass] #pdfAppSettings button#settingsAutoSaveEnabled[aria-checked="true"] {
+  background:var(--glass-primary,#2b6cb0) !important;
+}
+
+#pdfAppSettings .deletePageWarningSwitchRow {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  min-height:30px;
+}
+#pdfAppSettings .deletePageWarningSwitchRow > span { flex:1; order:1; }
+#pdfAppSettings button#settingsDeletePageWarningEnabled {
+  position:relative;
+  display:inline-block;
+  box-sizing:border-box;
+  flex:0 0 48px;
+  order:2;
+  width:48px;
+  min-width:48px;
+  height:26px;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:999px;
+  background:#8996a7;
+  cursor:pointer;
+  touch-action:none;
+}
+#pdfAppSettings button#settingsDeletePageWarningEnabled[aria-checked="true"] { background:#2b6cb0; }
+#pdfAppSettings #settingsDeletePageWarningEnabled .deletePageWarningSwitchThumb {
+  position:absolute;
+  width:20px;
+  height:20px;
+  top:3px;
+  left:3px;
+  border-radius:50%;
+  background:white;
+  box-shadow:0 1px 3px rgba(0,0,0,.25);
+  transform:translateX(var(--dpw-thumb-x,0px));
+  transition:transform 150ms ease;
+  pointer-events:none;
+}
+#pdfAppSettings #settingsDeletePageWarningEnabled[aria-checked="true"] .deletePageWarningSwitchThumb {
+  transform:translateX(var(--dpw-thumb-x,22px));
+}
+html[data-ui-glass] #pdfAppSettings button#settingsDeletePageWarningEnabled {
+  background:var(--glass-button-bg,#8996a7) !important;
+  -webkit-backdrop-filter:var(--glass-filter,none) !important;
+  backdrop-filter:var(--glass-filter,none) !important;
+}
+html[data-ui-glass] #pdfAppSettings button#settingsDeletePageWarningEnabled[aria-checked="true"] {
+  background:var(--glass-primary,#2b6cb0) !important;
+}
+@media(prefers-reduced-motion:reduce) {
+  #pdfAppSettings #settingsDeletePageWarningEnabled .deletePageWarningSwitchThumb { transition:none; }
+}
+
+/* Settings category tabs */
+#pdfAppSettings .settingsCategoryTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 16px;
+}
+#pdfAppSettings .settingsCategoryTab {
+  flex: 1 1 0;
+  min-width: 44px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #182330;
+  cursor: pointer;
+  font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets", sans-serif;
+  font-weight: normal;
+  font-size: 28px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-text-stroke: 0.6px currentColor;
+}
+#pdfAppSettings .settingsCategoryTab.active,
+#pdfAppSettings .settingsCategoryTab[aria-pressed="true"] {
+  border-color: #245f9e;
+  background: #2b6cb0;
+  color: #fff;
+}
+#pdfAppSettings .settingsCategoryTab:hover {
+  filter: brightness(0.98);
+}
+#pdfAppSettings .settingsCategoryTab:focus-visible {
+  outline: 2px solid #2b6cb0;
+  outline-offset: 2px;
+}
+#pdfAppSettings > section[hidden] {
+  display: none !important;
+}
+
+html[data-app-theme="dark"] #pdfAppSettings button#pdfPowerSavingSwitch:not([aria-checked="true"]),
+html[data-app-theme="dark"] #pdfAppSettings button#pdfAnimationSwitch:not([aria-checked="true"]) { background:#4b5563; }
+
+
+#pdfAppSettings .multiWindowSwitchRow {
+  display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:30px;
+}
+#pdfAppSettings .multiWindowSwitchRow > span { flex:1; order:1; }
+#pdfAppSettings button#settingsMultiWindowEnabled {
+  position:relative; display:inline-block; box-sizing:border-box; flex:0 0 48px; order:2;
+  width:48px; min-width:48px; height:26px; margin:0; padding:0; border:0; border-radius:999px;
+  background:#8996a7; cursor:pointer; touch-action:none;
+}
+#pdfAppSettings button#settingsMultiWindowEnabled[aria-checked="true"] { background:#2b6cb0; }
+#pdfAppSettings #settingsMultiWindowEnabled .multiWindowSwitchThumb {
+  position:absolute; width:20px; height:20px; top:3px; left:3px; border-radius:50%; background:white;
+  box-shadow:0 1px 3px rgba(0,0,0,.25); transform:translateX(var(--multimonitor-thumb-x,0px)); transition:transform 150ms ease; pointer-events:none;
+}
+#pdfAppSettings #settingsMultiWindowEnabled[aria-checked="true"] .multiWindowSwitchThumb { transform:translateX(var(--multimonitor-thumb-x,22px)); }
+#pdfAppSettings .openInNewWindowSwitchRow { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:30px; }
+#pdfAppSettings .openInNewWindowSwitchRow > span { flex:1; order:1; }
+#pdfAppSettings button#settingsOpenInNewWindowEnabled {
+  position:relative; display:inline-block; box-sizing:border-box; flex:0 0 48px; order:2;
+  width:48px; min-width:48px; height:26px; margin:0; padding:0; border:0; border-radius:999px;
+  background:#8996a7; cursor:pointer; touch-action:none;
+}
+#pdfAppSettings button#settingsOpenInNewWindowEnabled[aria-checked="true"] { background:#2b6cb0; }
+#pdfAppSettings #settingsOpenInNewWindowEnabled .openInNewWindowSwitchThumb {
+  position:absolute; width:20px; height:20px; top:3px; left:3px; border-radius:50%; background:white;
+  box-shadow:0 1px 3px rgba(0,0,0,.25); transform:translateX(var(--openinnewwindow-thumb-x,0px)); transition:transform 150ms ease; pointer-events:none;
+}
+#pdfAppSettings #settingsOpenInNewWindowEnabled[aria-checked="true"] .openInNewWindowSwitchThumb { transform:translateX(var(--openinnewwindow-thumb-x,22px)); }
+#pdfAppSettings .fileShortcutSwitchRow { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:30px; }
+#pdfAppSettings .fileShortcutSwitchRow > span { flex:1; order:1; }
+#pdfAppSettings button#settingsFileShortcutEnabled {
+  position:relative; display:inline-block; box-sizing:border-box; flex:0 0 48px; order:2;
+  width:48px; min-width:48px; height:26px; margin:0; padding:0; border:0; border-radius:999px;
+  background:#8996a7; cursor:pointer; touch-action:none;
+}
+#pdfAppSettings button#settingsFileShortcutEnabled[aria-checked="true"] { background:#2b6cb0; }
+#pdfAppSettings #settingsFileShortcutEnabled .fileShortcutSwitchThumb {
+  position:absolute; width:20px; height:20px; top:3px; left:3px; border-radius:50%; background:white;
+  box-shadow:0 1px 3px rgba(0,0,0,.25); transform:translateX(var(--fileshortcut-thumb-x,0px)); transition:transform 150ms ease; pointer-events:none;
+}
+#pdfAppSettings #settingsFileShortcutEnabled[aria-checked="true"] .fileShortcutSwitchThumb { transform:translateX(var(--fileshortcut-thumb-x,22px)); }
+html[data-ui-glass] #pdfAppSettings button#settingsMultiWindowEnabled {
+  background:var(--glass-button-bg,#8996a7) !important;
+  -webkit-backdrop-filter:var(--glass-filter,none) !important;
+  backdrop-filter:var(--glass-filter,none) !important;
+}
+html[data-ui-glass] #pdfAppSettings button#settingsMultiWindowEnabled[aria-checked="true"] { background:var(--glass-primary,#2b6cb0) !important; }
+html[data-ui-glass] #pdfAppSettings button#settingsOpenInNewWindowEnabled {
+  background:var(--glass-button-bg,#8996a7) !important;
+  -webkit-backdrop-filter:var(--glass-filter,none) !important;
+  backdrop-filter:var(--glass-filter,none) !important;
+}
+html[data-ui-glass] #pdfAppSettings button#settingsOpenInNewWindowEnabled[aria-checked="true"] { background:var(--glass-primary,#2b6cb0) !important; }
+html[data-ui-glass] #pdfAppSettings button#settingsFileShortcutEnabled {
+  background:var(--glass-button-bg,#8996a7) !important;
+  -webkit-backdrop-filter:var(--glass-filter,none) !important;
+  backdrop-filter:var(--glass-filter,none) !important;
+}
+html[data-ui-glass] #pdfAppSettings button#settingsFileShortcutEnabled[aria-checked="true"] { background:var(--glass-primary,#2b6cb0) !important; }

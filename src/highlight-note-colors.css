@@ -1,0 +1,82 @@
+/* note-frost-v3: explicit per-card state, independent of --glass-filter. */
+#customHighlightNote#customHighlightNote {
+ --note-css-revision: note-frost-v3;
+ --note-card-solid: var(--note-highlight-light, #fffac9);
+ --note-card-rgb: var(--note-highlight-light-rgb, 255, 250, 201);
+ --note-card-text: var(--note-highlight-light-text, #000);
+ --note-card-border: var(--note-highlight-light-border, #bfbc97);
+ background: var(--note-card-solid) !important;
+ background-image: none !important;
+ color: var(--note-card-text) !important;
+ border-color: var(--note-card-border) !important;
+ -webkit-backdrop-filter: none !important;
+ backdrop-filter: none !important;
+}
+#customHighlightNote#customHighlightNote[data-note-theme="dark"] {
+ --note-card-solid: var(--note-highlight-dark, #47431d);
+ --note-card-rgb: var(--note-highlight-dark-rgb, 71, 67, 29);
+ --note-card-text: var(--note-highlight-dark-text, #fff);
+ --note-card-border: var(--note-highlight-dark-border, #6c694a);
+}
+#customHighlightNote#customHighlightNote[data-note-glass="on"] {
+ background: rgba(var(--note-card-rgb), .76) !important;
+ -webkit-backdrop-filter: blur(14px) saturate(135%) !important;
+ backdrop-filter: blur(14px) saturate(135%) !important;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+ #customHighlightNote#customHighlightNote[data-note-glass="on"] {
+  background: var(--note-card-solid) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+ }
+}
+#customHighlightNote#customHighlightNote .noteHeading,
+#customHighlightNote#customHighlightNote .noteStatus {
+ background: transparent !important;
+ color: var(--note-card-text) !important;
+}
+#customHighlightNote#customHighlightNote textarea {
+ background: transparent !important;
+ background-image: none !important;
+ color: var(--note-card-text) !important;
+ border-color: var(--note-card-border) !important;
+ caret-color: var(--note-card-text);
+}
+#customHighlightNote#customHighlightNote textarea[readonly] { border-color: transparent !important; }
+#customHighlightNote#customHighlightNote textarea::placeholder { color: var(--note-card-text); opacity: 1; }
+#customHighlightNote#customHighlightNote button {
+ background: transparent !important;
+ background-image: none !important;
+ color: var(--note-card-text) !important;
+ box-shadow: none !important;
+ -webkit-backdrop-filter: none !important;
+ backdrop-filter: none !important;
+}
+#customHighlightNote#customHighlightNote button:hover { background: var(--note-card-border) !important; }
+#customHighlightNote#customHighlightNote[hidden] { display: none !important; }
+@media print { #customHighlightNote#customHighlightNote { display: none !important; } }
+
+/* 淺色、深色共用 10% 背景不透明度。 */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #customHighlightNote#customHighlightNote[data-note-glass="on"] {
+    --note-glass-alpha: .30;
+    --note-glass-brightness: 1;
+
+    background: rgba(
+      var(--note-card-rgb, 255, 255, 166),
+      var(--note-glass-alpha)
+    ) !important;
+
+    -webkit-backdrop-filter:
+      blur(8px) saturate(135%)
+      brightness(var(--note-glass-brightness)) !important;
+
+    backdrop-filter:
+      blur(8px) saturate(135%)
+      brightness(var(--note-glass-brightness)) !important;
+  }
+
+  #customHighlightNote#customHighlightNote[data-note-theme="dark"][data-note-glass="on"] {
+    --note-glass-brightness: .55;
+  }
+}

@@ -1,0 +1,3180 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Reader Home</title>
+    <link rel="stylesheet" href="settings-controls.css" />
+    <style>
+        html, body { min-height: 100%; margin: 0; }
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "Segoe UI", sans-serif;
+            background: var(--app-ui-bg, #f5f7fa);
+            color: var(--app-ui-text, #111);
+            padding: 24px 0;
+            box-sizing: border-box;
+        }
+        .ico { font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets", sans-serif; font-weight: normal; }
+        .home {
+            width: 100%;
+            text-align: center;
+            padding: 32px 0;
+            box-sizing: border-box;
+        }
+        h1 { margin: 0 0 24px; font-size: 28px; font-weight: 600; color: var(--app-ui-text, #111); }
+        .actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 0 auto 28px;
+            padding: 0 24px;
+            box-sizing: border-box;
+        }
+        .action {
+            padding: 12px 24px;
+            font-size: 16px;
+            border: 1px solid rgba(43,108,176,.35);
+            border-radius: 8px;
+            background: #2b6cb0;
+            color: #fff;
+            cursor: pointer;
+        }
+        .action:hover { background: #245a94; }
+        .action.secondary {
+            background: var(--app-ui-field, #fff);
+            color: var(--app-ui-text, #245a94);
+            border-color: var(--app-ui-border, rgba(43,108,176,.35));
+        }
+        .action.secondary:hover { background: var(--app-ui-hover, #eaf2fb); }
+        #openSettings,
+        #openTutorial,
+        #openPdf,
+        #createEmptyPdf {
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            line-height: 1;
+        }
+        #openSettings,
+        #openTutorial {
+            border: 1px solid var(--app-ui-border, rgba(43,108,176,.35));
+            appearance: none;
+            -webkit-appearance: none;
+        }
+        #openTutorial {
+            font-weight: 700;
+            -webkit-text-stroke: 0.6px currentColor;
+        }
+        .recent {
+            width: 100%;
+            box-sizing: border-box;
+            text-align: left;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            padding: 16px 24px;
+            color: var(--app-ui-text, #111);
+        }
+        .recent-header {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--app-ui-border, #dce3ed);
+        }
+        .recent-toolbar {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .recent-toolbar button,
+        .recent-toolbar .sort-select {
+            padding: 6px 10px;
+            border: 1px solid var(--app-ui-border, #ccc);
+            border-radius: 6px;
+            background: var(--app-ui-field, #f8f8f8);
+            color: var(--app-ui-text, #111);
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .recent-toolbar button:hover,
+        .recent-toolbar .sort-select:hover {
+            background: var(--app-ui-hover, #efefef);
+        }
+        .favorites {
+            width: 100%;
+            box-sizing: border-box;
+            text-align: left;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            padding: 0 24px 16px;
+            color: var(--app-ui-text, #111);
+        }
+        .favorites h2,
+        .recent h2 {
+            margin: 0 0 12px;
+            font-size: 22px;
+            font-weight: 600;
+            text-align: center;
+            color: var(--app-ui-text, #243b53);
+        }
+        .favorites-header {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--app-ui-border, #dce3ed);
+        }
+        .favorites-header h2,
+        .recent-header h2 {
+            margin: 0;
+            padding-bottom: 0;
+            border-bottom: 0;
+            text-align: left;
+            line-height: 1;
+        }
+        .favorites-header .favorites-toolbar {
+            margin-left: auto;
+            margin-bottom: 0;
+        }
+        .favorites-toolbar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .favorites-toolbar > button,
+        .favorites-toolbar > .favorites-search-box,
+        .folder-actions > button,
+        .folder-actions > .sort-select {
+            height: 32px;
+            box-sizing: border-box;
+        }
+        .favorites-toolbar > button.ico,
+        .folder-actions > button.ico {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .favorites-toolbar > button[hidden],
+        .folder-actions > button[hidden] { display: none !important; }
+        .favorites-toolbar button,
+        .folder-actions button,
+        .folder-file-remove,
+        .sort-select {
+            padding: 6px 10px;
+            font-size: 13px;
+            border: 1px solid var(--app-ui-border, #cbd5e1);
+            border-radius: 6px;
+            background: var(--app-ui-field, #fff);
+            color: var(--app-ui-text, #111);
+            cursor: pointer;
+        }
+        .favorites-toolbar button:hover,
+        .folder-actions button:hover,
+        .folder-file-remove:hover {
+            background: var(--app-ui-hover, #eef5ff);
+        }
+        .folder-actions button.danger,
+        .favorites-toolbar button.danger {
+            color: #b42318;
+        }
+        .folder-actions button.danger:hover,
+        .favorites-toolbar button.danger:hover {
+            background: rgba(180,35,24,.08);
+        }
+        .favorites-search-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 8px 0 10px;
+            border: 1px solid var(--app-ui-border, #cbd5e1);
+            border-radius: 6px;
+            background: var(--app-ui-field, #fff);
+            color: var(--app-ui-text, #111);
+            width: 220px;
+            max-width: 260px;
+            overflow: hidden;
+            transition: width 220ms ease, padding 220ms ease, opacity 180ms ease, gap 220ms ease;
+        }
+        .favorites-search-box[hidden] { display: none; }
+        .favorites-search-box.search-opening,
+        .favorites-search-box.search-closing {
+            width: 36px;
+            padding-left: 10px;
+            padding-right: 8px;
+            gap: 0;
+        }
+        .favorites-search-box.search-closing { opacity: 0.9; }
+        .favorites-search-box.search-opening .favorites-search-input,
+        .favorites-search-box.search-closing .favorites-search-input {
+            width: 0;
+            padding: 6px 0;
+            margin: 0;
+            flex: 0 0 0px;
+        }
+        .favorites-search-input {
+            flex: 1 1 auto;
+            min-width: 0;
+            width: 100%;
+            padding: 6px 0;
+            font-size: 13px;
+            border: 0;
+            outline: none;
+            background: transparent;
+            color: inherit;
+            transition: opacity 160ms ease;
+        }
+        .favorites-search-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+        .favorites-search-box .favorites-search-icon {
+            flex: 0 0 auto;
+            margin-left: auto;
+            color: var(--app-ui-muted, #627d98);
+            font-size: 14px;
+            border: 0 !important;
+            background: transparent !important;
+            padding: 0;
+            cursor: pointer;
+            line-height: 1;
+            outline: none;
+            box-shadow: none !important;
+            appearance: none;
+            -webkit-appearance: none;
+            border-radius: 0;
+            min-width: 0;
+            height: auto;
+        }
+        .favorites-search-box .favorites-search-icon:hover {
+            color: var(--app-ui-text, #111);
+            background: transparent !important;
+        }
+        .favorites-search-box .favorites-search-icon:focus,
+        .favorites-search-box .favorites-search-icon:focus-visible {
+            outline: none;
+            box-shadow: none !important;
+        }
+        .favorites-search-box.search-opening .favorites-search-input,
+        .favorites-search-box.search-closing .favorites-search-input {
+            opacity: 0;
+        }
+        #favoritesContainer {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        #favoritesContainer > .recent-empty {
+            width: 100%;
+        }
+        .folder-tile {
+            position: relative;
+            min-width: 140px;
+            touch-action: pan-y;
+            height: 44px;
+            padding: 0 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            border: 1px solid var(--app-ui-border, #e6edf5);
+            border-radius: 8px;
+            background: var(--app-ui-field, #f9fbfd);
+            color: var(--app-ui-text, #102a43);
+            font: inherit;
+            font-weight: 600;
+            cursor: grab;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        .folder-tile:hover {
+            background: var(--app-ui-hover, #eef5ff);
+        }
+        .folder-tile.active {
+            background: #ffe066;
+            border-color: #2b6cb0;
+            color: #1a1a1a;
+            border-width: 2px;
+        }
+        .folder-details {
+            flex: 1 1 100%;
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid var(--app-ui-border, #e6edf5);
+            border-radius: 8px;
+            padding: 10px 12px 12px;
+            margin-top: -10px;
+            background: transparent;
+            overflow: hidden;
+            max-height: 0;
+            opacity: 1;
+            transform: translateY(10px);
+            transition: max-height 260ms ease, transform 260ms ease, margin-top 260ms ease, border-color 180ms ease;
+            will-change: max-height, transform, margin-top;
+        }
+        .folder-details.open {
+            margin-top: 0;
+            transform: translateY(0);
+            border-color: var(--app-ui-border, #e6edf5);
+        }
+        .folder-details.closing {
+            margin-top: -10px;
+            transform: translateY(10px);
+            border-color: transparent;
+            pointer-events: none;
+            transition: max-height 220ms cubic-bezier(0.4, 0, 1, 1), transform 220ms ease, margin-top 220ms ease, border-color 140ms ease;
+        }
+        .folder-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .folder-actions .sort-select {
+            margin-left: auto;
+        }
+        .folder-actions .folder-refresh-btn {
+            margin-left: auto;
+            min-width: 32px;
+            padding: 6px 8px;
+            line-height: 1;
+        }
+        .folder-actions .favorites-view-mode-btn {
+            margin-left: auto;
+        }
+        .folder-actions .folder-refresh-btn + .favorites-view-mode-btn,
+        .folder-actions .folder-refresh-btn + .sort-select,
+        .folder-actions .favorites-view-mode-btn + .sort-select {
+            margin-left: 0;
+        }
+        .folder-files {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .favorites-search-results {
+            width: 100%;
+            flex: 1 1 100%;
+            box-sizing: border-box;
+        }
+        .folder-file {
+            position: relative;
+            display: flex;
+            touch-action: pan-y;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 0;
+            border-top: 1px solid var(--app-ui-border, #e6edf5);
+        }
+        .folder-file:first-child {
+            border-top: 0;
+        }
+        .folder-files .folder-file {
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        .folder-file.dragging,
+        .folder-tile.dragging {
+            opacity: 0.45;
+            cursor: grabbing;
+            z-index: 1;
+        }
+        .folder-file.drag-over-before::after,
+        .folder-tile.drag-over-before::after,
+        .folder-file.drag-over-after::after,
+        .folder-tile.drag-over-after::after {
+            content: "";
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            width: 3px;
+            border-radius: 2px;
+            background: var(--app-accent, #2b6cb0);
+            pointer-events: none;
+            z-index: 5;
+        }
+        .folder-file.drag-over-before::after,
+        .folder-tile.drag-over-before::after {
+            left: -2px;
+        }
+        .folder-file.drag-over-after::after,
+        .folder-tile.drag-over-after::after {
+            right: -2px;
+        }
+        .folder-file.drag-over-before,
+        .folder-tile.drag-over-before,
+        .folder-file.drag-over-after,
+        .folder-tile.drag-over-after,
+        .home[data-favorites-view="grid"] .folder-file.drag-over-before,
+        .home[data-favorites-view="grid"] .folder-file.drag-over-after {
+            background: color-mix(in srgb, var(--app-accent, #2b6cb0) 12%, transparent) !important;
+        }
+        .folder-file-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+            border: 0;
+            background: transparent;
+            color: var(--app-ui-text, #102a43);
+            cursor: pointer;
+            padding: 0;
+            overflow: hidden;
+        }
+        .folder-file-name {
+            display: block;
+            flex: 1;
+            min-width: 0;
+            font-size: 14px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .folder-file-name-wrap {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 0;
+            gap: 2px;
+        }
+        .folder-file-name-wrap .folder-file-name { flex: 0 0 auto; }
+        .folder-file-folder-name {
+            font-size: 12px;
+            color: var(--app-ui-muted, #627d98);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .folder-empty {
+            margin: 0;
+            padding: 6px 0;
+            font-size: 13px;
+            color: var(--app-ui-muted, #627d98);
+        }
+        .recent-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .recent-entry { margin: 0; }
+        .recent-item {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border: 1px solid var(--app-ui-border, #e6edf5);
+            border-radius: 8px;
+            background: var(--app-ui-field, #f9fbfd);
+            color: var(--app-ui-text, #102a43);
+            box-sizing: border-box;
+        }
+        .recent-item:hover {
+            background: var(--app-ui-hover, #eef5ff);
+            border-color: var(--app-ui-border, #c9ddf5);
+        }
+        .recent-open {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            cursor: pointer;
+        }
+        .file-preview {
+            width: 40px;
+            height: 56px;
+            flex: 0 0 40px;
+            object-fit: cover;
+            border: 1px solid var(--app-ui-border, #dce3ed);
+            border-radius: 4px;
+            background: var(--app-ui-bg, #e9eef5);
+        }
+        .file-preview.app-icon-preview {
+            object-fit: contain;
+            padding: 6px;
+            box-sizing: border-box;
+        }
+        .recent-meta {
+            min-width: 0;
+            flex: 1;
+        }
+        .recent-name {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--app-ui-text, #102a43);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .recent-path {
+            display: block;
+            margin-top: 2px;
+            font-size: 12px;
+            color: var(--app-ui-muted, #627d98);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .file-option-btn {
+            flex: 0 0 auto;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--app-ui-text, #102a43);
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+        }
+        .file-option-btn:hover {
+            background: var(--app-ui-hover, #e6edf5);
+            border-color: var(--app-ui-border, #dce3ed);
+        }
+        .file-options-menu {
+            position: fixed;
+            z-index: 10002;
+            min-width: 0;
+            padding: 4px;
+            border: 1px solid var(--app-ui-border, #cbd5e1);
+            border-radius: 8px;
+            background: var(--app-ui-panel, #fff);
+            box-shadow: 0 8px 24px rgba(0,0,0,.2);
+        }
+        .file-options-menu[hidden] { display: none; }
+        .file-options-menu button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-align: left;
+            padding: 7px 10px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--app-ui-text, #111);
+            cursor: pointer;
+            font: inherit;
+            white-space: nowrap;
+        }
+        .file-options-menu button .menu-icon {
+            width: 16px;
+            flex: 0 0 16px;
+            text-align: center;
+            font-size: 14px;
+        }
+        .file-options-menu button:hover {
+            background: var(--app-ui-hover, #e6edf5);
+        }
+        .file-options-menu button.danger { color: #b42318; }
+        .recent-empty {
+            margin: 0;
+            font-size: 14px;
+            text-align: center;
+            color: var(--app-ui-muted, #627d98);
+        }
+        #recentContainer .recent-empty {
+            font-size: 16px;
+            margin-top: 28px;
+        }
+
+        .home[data-recent-view="grid"] .recent-list,
+        .home[data-favorites-view="grid"] .folder-files {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+            align-items: start;
+        }
+        .home[data-recent-view="grid"] .recent-item,
+        .home[data-favorites-view="grid"] .folder-file {
+            flex-direction: column;
+            align-items: stretch;
+            text-align: center;
+            padding: 10px;
+            gap: 8px;
+        }
+        .home[data-recent-view="grid"] .recent-open,
+        .home[data-favorites-view="grid"] .folder-file-btn {
+            flex-direction: column;
+            align-items: stretch;
+            width: 100%;
+            gap: 8px;
+        }
+        .home[data-recent-view="grid"] .recent-item .file-preview,
+        .home[data-favorites-view="grid"] .folder-file-btn .file-preview {
+            width: 100%;
+            height: 160px;
+            flex: none;
+            object-fit: contain;
+        }
+        .home[data-recent-view="grid"] .recent-item .file-preview.app-icon-preview,
+        .home[data-favorites-view="grid"] .folder-file-btn .file-preview.app-icon-preview {
+            padding: 24px;
+        }
+        .home[data-recent-view="grid"] .recent-meta {
+            width: 100%;
+        }
+        .home[data-recent-view="grid"] .recent-name,
+        .home[data-favorites-view="grid"] .folder-file-name {
+            white-space: normal;
+            word-break: break-word;
+            text-align: center;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-height: 2.4em;
+            max-height: 2.4em;
+            line-height: 1.2;
+        }
+        .home[data-favorites-view="grid"] .folder-file-name-wrap {
+            width: 100%;
+            align-items: center;
+        }
+        .home[data-favorites-view="grid"] .folder-file-folder-name {
+            text-align: center;
+            width: 100%;
+            overflow: hidden;
+            line-height: 1.4;
+            min-height: calc(1.4em * 2);
+        }
+        .home[data-recent-view="grid"] .recent-path {
+            display: none;
+        }
+        .home[data-favorites-view="grid"] .folder-file {
+            border-top: 0;
+            border: 1px solid var(--app-ui-border, #e6edf5);
+            border-radius: 8px;
+            background: var(--app-ui-field, #f9fbfd);
+            padding: 10px;
+        }
+        .home[data-recent-view="grid"] .recent-item > .file-option-btn,
+        .home[data-favorites-view="grid"] .folder-file > .file-option-btn {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: var(--app-ui-panel, rgba(255,255,255,.9));
+        }
+        .home[data-favorites-view="grid"] .folder-empty {
+            grid-column: 1 / -1;
+        }
+        .home[data-favorites-view="grid"] #favoritesContainer {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        #folderColorPalette {
+            position: fixed;
+            z-index: 10001;
+            box-sizing: border-box;
+            width: 236px;
+            max-width: calc(100vw - 16px);
+            max-height: calc(100vh - 16px);
+            overflow: auto;
+            padding: 12px;
+            border: 1px solid var(--app-ui-border, rgba(255,255,255,.65));
+            border-radius: 14px;
+            background: var(--app-ui-panel, rgba(245,248,252,.95));
+            color: var(--app-ui-text, #111);
+            font: 13px sans-serif;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 18px rgba(0,0,0,.3);
+        }
+        #folderColorPalette[hidden] { display: none; }
+        #folderColorPalette .palette-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        #folderColorPaletteClose {
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: var(--app-ui-hover, rgba(43,108,176,.1));
+            color: var(--app-ui-text, #111);
+            font-size: 20px;
+            cursor: pointer;
+        }
+        #folderColorPaletteClose:hover { background: var(--app-ui-border, rgba(43,108,176,.25)); }
+        #folderColorPalette .palette-section-title {
+            margin: 10px 0 6px;
+            font-size: 12px;
+            color: var(--app-ui-muted, #444);
+        }
+        #folderColorSwatches {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 9px;
+            padding: 4px;
+        }
+        #folderColorPalette .palette-swatch {
+            box-sizing: border-box;
+            width: 100%;
+            aspect-ratio: 1;
+            padding: 0;
+            border: 1px solid rgba(0,0,0,.22);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        #folderColorPalette .palette-swatch.selected {
+            outline: 2px solid #2b6cb0;
+            outline-offset: 2px;
+        }
+        #folderColorForm { margin-top: 14px; }
+        #folderColorForm label { display: block; margin-bottom: 6px; }
+        #folderColorPalette .palette-custom { display: flex; gap: 6px; }
+        #folderColorHex {
+            box-sizing: border-box;
+            width: 0;
+            min-width: 0;
+            flex: 1;
+            padding: 7px 8px;
+            border: 1px solid var(--app-ui-border, rgba(43,108,176,.35));
+            border-radius: 7px;
+            font: 13px monospace;
+            background: var(--app-ui-field, #fff);
+            color: var(--app-ui-text, #111);
+        }
+        #folderColorPalette .palette-custom button {
+            padding: 7px 10px;
+            border: 1px solid var(--app-ui-border, rgba(43,108,176,.3));
+            border-radius: 7px;
+            background: var(--app-ui-hover, rgba(43,108,176,.12));
+            color: var(--app-ui-text, #111);
+            cursor: pointer;
+        }
+        #folderColorPalette .palette-custom button:hover { filter: brightness(0.95); }
+        #folderColorPalette .palette-picker-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        #folderColorPicker {
+            box-sizing: border-box;
+            width: 76px;
+            height: 36px;
+            padding: 3px;
+            border: 1px solid var(--app-ui-border, rgba(43,108,176,.35));
+            border-radius: 8px;
+            background: var(--app-ui-field, rgba(255,255,255,.65));
+            cursor: pointer;
+        }
+        #folderColorPicker::-webkit-color-swatch-wrapper { padding: 0; }
+        #folderColorPicker::-webkit-color-swatch { border: 0; border-radius: 5px; }
+        #folderColorPicker::-moz-color-swatch { border: 0; border-radius: 5px; }
+        #folderColorReset {
+            box-sizing: border-box;
+            width: 100%;
+            margin-top: 12px;
+            padding: 8px 10px;
+            border: 1px solid var(--app-ui-border, rgba(43,108,176,.3));
+            border-radius: 8px;
+            background: var(--app-ui-hover, rgba(43,108,176,.08));
+            color: var(--app-ui-text, #111);
+            cursor: pointer;
+        }
+        #folderColorReset:hover { filter: brightness(0.95); }
+
+
+        .home { padding-top: 208px; }
+        #homeTopBar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: var(--app-ui-bg, #f5f7fa);
+            border-bottom: 1px solid transparent;
+            padding: 44px 16px 28px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 28px;
+            transition: padding 180ms ease, gap 180ms ease;
+        }
+        #homeTopBar .home-top-title {
+            margin: 0;
+            font-size: 48px;
+            font-weight: 600;
+            color: var(--app-ui-text, #111);
+            line-height: 1.2;
+            transition: font-size 180ms ease;
+        }
+        #homeTopBar .home-top-actions {
+            margin: 0;
+            padding: 0;
+            gap: 12px;
+        }
+        #homeTopBar[data-compact="true"] {
+            flex-direction: row;
+            justify-content: space-between;
+            padding: 10px 16px;
+            gap: 12px;
+            border-bottom-color: var(--app-ui-border, rgba(0,0,0,.08));
+        }
+        #homeTopBar[data-compact="true"] .home-top-title {
+            font-size: 22px;
+        }
+        #homeTopBar[data-compact="true"] .action {
+            padding: 6px 10px;
+            font-size: 14px;
+            border-radius: 6px;
+        }
+        #homeTopBar[data-compact="true"] #openSettings,
+        #homeTopBar[data-compact="true"] #openTutorial,
+        #homeTopBar[data-compact="true"] #openPdf,
+        #homeTopBar[data-compact="true"] #createEmptyPdf {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            font-size: 16px;
+        }
+        .file-drop-overlay {
+            position: fixed;
+            inset: 12px;
+            z-index: 20000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            box-sizing: border-box;
+            background: color-mix(in srgb, var(--app-ui-bg, #f5f7fa) 82%, transparent);
+            border: 3px solid var(--app-accent, #2b6cb0);
+            border-radius: 14px;
+            pointer-events: none;
+        }
+        .file-drop-overlay.is-visible { display: flex; }
+        html[data-ui-glass="on"] .file-drop-overlay {
+            background: transparent;
+            -webkit-backdrop-filter: blur(6px) saturate(115%);
+            backdrop-filter: blur(6px) saturate(115%);
+        }
+        .file-drop-overlay-inner {
+            padding: 20px 28px;
+            border-radius: 12px;
+            background: var(--app-ui-bg, #f5f7fa);
+            color: var(--app-ui-fg, #1f2933);
+            font-size: 20px;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+        [data-app-theme="dark"] .file-drop-overlay-inner {
+            background: var(--app-ui-bg, #181f2a);
+            color: #f3f7fb;
+        }
+        #tutorialDialog[hidden] { display: none !important; }
+        #tutorialDialog {
+            position: fixed; inset: 0; z-index: 10020;
+            display: flex; align-items: center; justify-content: center;
+            padding: 24px; background: rgba(15, 23, 42, 0.28);
+        }
+        #tutorialDialog .home-modal-card {
+            width: min(420px, calc(100vw - 32px));
+            border-radius: 16px; padding: 18px;
+            background: var(--app-ui-bg, #f5f7fa);
+            border: 1px solid var(--app-ui-border, #dbe6f5);
+            box-shadow: 0 18px 40px rgba(0,0,0,0.16);
+            color: var(--app-ui-text, #111);
+        }
+        #tutorialDialog .home-modal-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom: 12px; }
+        #tutorialDialog h2 { margin:0; font-size:20px; color: var(--app-ui-text, #111); }
+        #tutorialDialog .home-modal-body { display:flex; flex-direction:column; gap:14px; align-items:flex-start; }
+        #tutorialDialog .home-modal-body p { margin:0; font-size:16px; }
+        #tutorialDialogClose {
+            width:32px; height:32px; border-radius:8px; border:1px solid var(--app-ui-border, #dbe6f5);
+            background: var(--app-ui-field, #fff); color: var(--app-ui-text, #111); cursor:pointer; font-size:20px; line-height:1;
+        }
+        #tutorialDialogClose:hover { background: var(--app-ui-hover, #eaf2fb); }
+        #tutorialDialog a { color: var(--app-ui-link, #2b6cb0); }
+        #tutorialOpenFileBtn[disabled] { opacity: .75; cursor: default; }
+    </style>
+</head>
+<body>
+    <div class="home">
+        <div id="homeTopBar" data-compact="false">
+            <h1 class="home-top-title">PDF Reader</h1>
+            <div class="actions home-top-actions">
+                <button id="openPdf" class="action ico" type="button" aria-label="Open" title="Open">&#xE838;</button>
+                <button id="createEmptyPdf" class="action ico" type="button" aria-label="Create empty file" title="Create empty file">&#xE7C3;</button>
+                <button id="openTutorial" class="action secondary ico" type="button" aria-label="Tutorial" title="Tutorial">&#xE897;</button>
+                <button id="openSettings" class="action secondary ico" type="button" aria-label="Settings" title="Settings">&#xE713;</button>
+            </div>
+        </div>
+        <section class="favorites" aria-labelledby="favoritesTitle">
+            <div class="favorites-header">
+                <h2 id="favoritesTitle">Favorites</h2>
+                <div class="favorites-toolbar">
+                    <button id="favoritesSearchBtn" class="ico" type="button" aria-label="Search" title="Search">&#xE721;</button>
+                    <div class="favorites-search-box" id="favoritesSearchBox" hidden>
+                        <input id="favoritesSearchInput" class="favorites-search-input" type="search" placeholder="Search files" aria-label="Search favorites">
+                        <button id="favoritesSearchIconBtn" class="favorites-search-icon ico" type="button" aria-label="Search">&#xE721;</button>
+                    </div>
+                    <button id="importFavoriteFolderBtn" class="ico" type="button" aria-label="Import folder" title="Import folder">&#xE8B5;</button>
+                    <button id="addFolderBtn" class="ico" type="button" aria-label="New folder" title="New folder">&#xE8F4;</button>
+                    <button class="ico favorites-view-mode-btn" type="button" aria-label="List view" title="List view">&#xE8FD;</button>
+                </div>
+            </div>
+            <div id="favoritesContainer"></div>
+        </section>
+        <section class="recent" aria-labelledby="recentTitle">
+                        <div class="recent-header">
+                <h2 id="recentTitle">Recent files</h2>
+                <div class="recent-toolbar">
+                    <button id="clearRecentBtn" class="ico" type="button" aria-label="Clear recent files" title="Clear recent files">&#xE74D;</button>
+                    <select id="recentSortSelect" class="sort-select" aria-label="Sort recent files">
+                        <option value="recent">Recently opened</option>
+                        <option value="name-asc">Name (A–Z)</option>
+                        <option value="name-desc">Name (Z–A)</option>
+                        <option value="modified-desc">Modified (newest)</option>
+                        <option value="modified-asc">Modified (oldest)</option>
+                        <option value="created-desc">Created (newest)</option>
+                        <option value="created-asc">Created (oldest)</option>
+                    </select>
+                    <button id="recentViewModeBtn" class="ico" type="button" aria-label="Grid view" title="Grid view">&#xF0E2;</button>
+                </div>
+            </div>
+            <div id="recentContainer"></div>
+        </section>
+    </div>
+    <div id="fileDropOverlay" class="file-drop-overlay" aria-hidden="true">
+        <div class="file-drop-overlay-inner">
+            <span id="fileDropOverlayText"></span>
+        </div>
+    </div>
+    <script src="./pdf-lib.min.js"></script>
+    <script type="module">
+        import { createAppSettings } from "./settings-window.js";
+        import { installLanguageSettings } from "./language-settings.js";
+        import { installColorMode } from "./color-mode.js";
+        import { installButtonGlass } from "./button-glass.js";
+        import { installPowerSaving, installAnimationPreference } from "./power-saving.js";
+        import { installFontSize } from "./font-size.js";
+        import { t, onLanguageChange } from "./i18n.js";
+        import {
+            getRecentFiles,
+            addRecentFile,
+            removeRecentFile,
+            saveRecentFiles,
+            getRecentFilesLimit,
+            getDefaultRecentFilesLimit,
+            getFavoriteFolders,
+            saveFavoriteFolders,
+            createFavoriteFolder,
+            renameFavoriteFolder,
+            deleteFavoriteFolder,
+            addFileToFavoriteFolder,
+            removeFileFromFavoriteFolder,
+            setFavoriteFolderFiles,
+            setFavoriteFolderSortMode,
+            setFavoriteFolderColor,
+        } from "./home-storage.js";
+        import { openInNewViewerWindow } from "./open-window.js";
+
+        const languageSettings = installLanguageSettings();
+        const colorModeController = installColorMode({ getFrame: () => null });
+        const buttonGlassController = installButtonGlass({ getFrame: () => null });
+        const powerSavingController = installPowerSaving({ getFrame: () => null });
+        const animationController = installAnimationPreference({ getFrame: () => null });
+        const fontSizeController = installFontSize({ getFrame: () => null });
+        try { localStorage.setItem("pdfHomePageOpen.v1", String(Date.now())); } catch {}
+        window.addEventListener("pagehide", () => { try { localStorage.removeItem("pdfHomePageOpen.v1"); } catch {} });
+        let appSettings = null;
+        const VIEW_MODE_KEY = "pdfHomeViewMode.v1";
+        const PREVIEW_PAGE_KEY = "pdfHomePreviewPages.v1";
+        const RECENT_SORT_KEY = "pdfHomeRecentSort.v1";
+        const EXPANDED_FAVORITE_FOLDER_KEY = "pdfHomeExpandedFavoriteFolder.v1";
+        let expandedFavoriteFolderId = null;
+        let favoritesSearchQuery = "";
+        try { expandedFavoriteFolderId = localStorage.getItem(EXPANDED_FAVORITE_FOLDER_KEY) || null; } catch {}
+
+        function getRecentSortMode() {
+            try {
+                return localStorage.getItem(RECENT_SORT_KEY) || "recent";
+            } catch {
+                return "recent";
+            }
+        }
+
+        function setRecentSortMode(mode) {
+            try {
+                localStorage.setItem(RECENT_SORT_KEY, mode || "recent");
+            } catch {}
+        }
+
+        const fileStatCache = new Map();
+
+        async function getFileStat(path) {
+            if (typeof path !== "string" || !path) return null;
+            if (fileStatCache.has(path)) return fileStatCache.get(path);
+            const statFn = window.__TAURI__?.fs?.stat;
+            if (typeof statFn !== "function") {
+                fileStatCache.set(path, null);
+                return null;
+            }
+            const promise = statFn(path).catch(() => null);
+            fileStatCache.set(path, promise);
+            return promise;
+        }
+
+        async function getFileStats(paths) {
+            const list = Array.isArray(paths) ? paths : [];
+            await Promise.all(list.map((p) => getFileStat(p)));
+            const out = new Map();
+            for (const p of list) {
+                out.set(p, await getFileStat(p));
+            }
+            return out;
+        }
+
+        function statTimeMs(stat, key) {
+            const value = stat?.[key];
+            if (!value) return 0;
+            if (value instanceof Date) return value.getTime() || 0;
+            const n = typeof value === "number" ? value : Date.parse(value);
+            return Number.isFinite(n) ? n : 0;
+        }
+
+        async function sortFilePaths(paths, sortMode) {
+            const files = Array.isArray(paths) ? [...paths] : [];
+            const mode = sortMode || "recent";
+            if (mode === "recent" || mode === "manual") return files;
+
+            const byName = (a, b) => {
+                const an = (basename(a) || a).toLocaleLowerCase();
+                const bn = (basename(b) || b).toLocaleLowerCase();
+                const cmp = an.localeCompare(bn, undefined, { numeric: true, sensitivity: "base" });
+                return cmp || a.localeCompare(b);
+            };
+
+            if (mode === "name-asc") return files.sort(byName);
+            if (mode === "name-desc") return files.sort((a, b) => -byName(a, b));
+
+            const needStat = mode.startsWith("modified") || mode.startsWith("created");
+            const stats = needStat ? await getFileStats(files) : null;
+            const dateKey = mode.startsWith("created") ? "birthtime" : "mtime";
+            const dir = mode.endsWith("asc") ? 1 : -1;
+
+            if (needStat) {
+                return files.sort((a, b) => {
+                    const at = statTimeMs(stats?.get(a), dateKey);
+                    const bt = statTimeMs(stats?.get(b), dateKey);
+                    if (at !== bt) return (at - bt) * dir;
+                    return byName(a, b);
+                });
+            }
+            return files;
+        }
+
+        let fileOptionsMenu = null;
+        let fileOptionsAnchor = null;
+
+        function getPreviewPagePrefs() {
+            try {
+                const raw = localStorage.getItem(PREVIEW_PAGE_KEY);
+                const data = raw ? JSON.parse(raw) : {};
+                return data && typeof data === "object" ? data : {};
+            } catch {
+                return {};
+            }
+        }
+
+        function getPreviewPage(path) {
+            const prefs = getPreviewPagePrefs();
+            const value = Number(prefs?.[path]);
+            return Number.isInteger(value) && value > 0 ? value : 1;
+        }
+
+        function setPreviewPage(path, page) {
+            if (typeof path !== "string" || !path) return;
+            const prefs = getPreviewPagePrefs();
+            if (!Number.isInteger(page) || page <= 1) {
+                delete prefs[path];
+            } else {
+                prefs[path] = page;
+            }
+            try {
+                localStorage.setItem(PREVIEW_PAGE_KEY, JSON.stringify(prefs));
+            } catch {}
+        }
+
+        function ensureFileOptionsMenu() {
+            if (fileOptionsMenu) return fileOptionsMenu;
+            fileOptionsMenu = document.createElement("div");
+            fileOptionsMenu.id = "fileOptionsMenu";
+            fileOptionsMenu.className = "file-options-menu";
+            fileOptionsMenu.hidden = true;
+            fileOptionsMenu.setAttribute("role", "menu");
+            document.body.appendChild(fileOptionsMenu);
+            return fileOptionsMenu;
+        }
+
+        function closeFileOptionsMenu() {
+            if (!fileOptionsMenu) return;
+            fileOptionsMenu.hidden = true;
+            fileOptionsMenu.replaceChildren();
+            fileOptionsAnchor = null;
+        }
+
+        function openFileOptionsMenu(anchorBtn, actions) {
+            const menu = ensureFileOptionsMenu();
+            if (!menu.hidden && fileOptionsAnchor === anchorBtn) {
+                closeFileOptionsMenu();
+                return;
+            }
+            menu.replaceChildren();
+            for (const action of actions || []) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = action.danger ? "danger" : "";
+                btn.setAttribute("role", "menuitem");
+                if (action.icon) {
+                    const icon = document.createElement("span");
+                    icon.className = "menu-icon ico";
+                    icon.textContent = action.icon;
+                    icon.setAttribute("aria-hidden", "true");
+                    const label = document.createElement("span");
+                    label.textContent = action.label;
+                    btn.append(icon, label);
+                } else {
+                    btn.textContent = action.label;
+                }
+                btn.addEventListener("click", async (e) => {
+                    e.stopPropagation();
+                    closeFileOptionsMenu();
+                    try { await action.fn?.(); } catch (err) { console.error(err); }
+                });
+                menu.appendChild(btn);
+            }
+            menu.hidden = false;
+            fileOptionsAnchor = anchorBtn;
+            const rect = anchorBtn.getBoundingClientRect();
+            const margin = 8;
+            menu.style.left = "0px";
+            menu.style.top = "0px";
+            const menuRect = menu.getBoundingClientRect();
+            let left = rect.right - menuRect.width;
+            let top = rect.bottom + 4;
+            if (left < margin) left = margin;
+            if (left + menuRect.width > window.innerWidth - margin) {
+                left = Math.max(margin, window.innerWidth - menuRect.width - margin);
+            }
+            if (top + menuRect.height > window.innerHeight - margin) {
+                top = Math.max(margin, rect.top - menuRect.height - 4);
+            }
+            menu.style.left = `${Math.round(left)}px`;
+            menu.style.top = `${Math.round(top)}px`;
+        }
+
+        document.addEventListener("click", (e) => {
+            if (!fileOptionsMenu || fileOptionsMenu.hidden) return;
+            if (fileOptionsMenu.contains(e.target) || fileOptionsAnchor?.contains(e.target)) return;
+            closeFileOptionsMenu();
+        });
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") closeFileOptionsMenu();
+        });
+        window.addEventListener("resize", closeFileOptionsMenu);
+        window.addEventListener("scroll", closeFileOptionsMenu, true);
+
+        function createFileOptionButton(getActions) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "file-option-btn";
+            btn.textContent = "⋯";
+            btn.title = t("homeFileOptions");
+            btn.setAttribute("aria-label", t("homeFileOptions"));
+            btn.setAttribute("aria-haspopup", "menu");
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                openFileOptionsMenu(btn, getActions());
+            });
+            return btn;
+        }
+
+        function splitPathDir(path) {
+            const i = Math.max(path.lastIndexOf("\\"), path.lastIndexOf("/"));
+            return i < 0 ? { dir: "", name: path } : { dir: path.slice(0, i), name: path.slice(i + 1) };
+        }
+
+        function joinDirName(dir, name) {
+            if (!dir) return name;
+            const sep = dir.includes("/") && !dir.includes("\\") ? "/" : "\\";
+            return dir.endsWith("\\") || dir.endsWith("/") ? dir + name : dir + sep + name;
+        }
+
+        function renamePathInStorage(oldPath, newPath) {
+            const recent = getRecentFiles();
+            if (recent.includes(oldPath)) {
+                saveRecentFiles(recent.map((p) => (p === oldPath ? newPath : p)));
+            }
+
+            const folders = getFavoriteFolders();
+            let foldersChanged = false;
+            for (const folder of folders) {
+                if (Array.isArray(folder.files) && folder.files.includes(oldPath)) {
+                    folder.files = folder.files.map((p) => (p === oldPath ? newPath : p));
+                    foldersChanged = true;
+                }
+            }
+            if (foldersChanged) saveFavoriteFolders(folders);
+
+            const prefs = getPreviewPagePrefs();
+            if (Object.prototype.hasOwnProperty.call(prefs, oldPath)) {
+                prefs[newPath] = prefs[oldPath];
+                delete prefs[oldPath];
+                try {
+                    localStorage.setItem(PREVIEW_PAGE_KEY, JSON.stringify(prefs));
+                } catch {}
+            }
+
+            clearPreviewCache(oldPath);
+            clearPreviewCache(newPath);
+            fileStatCache.delete(oldPath);
+            fileStatCache.delete(newPath);
+        }
+
+        async function renamePdfFile(filePath) {
+            const { dir, name: currentName } = splitPathDir(filePath);
+            const nextNameRaw = window.prompt(t("homeRenameFilePrompt"), currentName);
+            if (nextNameRaw == null) return;
+
+            let nextName = nextNameRaw.trim();
+            if (!nextName) return;
+            if (!/\.pdf$/i.test(nextName)) nextName += ".pdf";
+            if (nextName === currentName) return;
+            if (/[<>:"/\\|?*\x00-\x1F]/.test(nextName)) {
+                window.alert(t("homeInvalidFileName"));
+                return;
+            }
+
+            const newPath = joinDirName(dir, nextName);
+            if (newPath === filePath) return;
+
+            const renameFn = window.__TAURI__?.fs?.rename;
+            if (typeof renameFn !== "function") {
+                window.alert(t("homeRenameUnavailable"));
+                return;
+            }
+
+            try {
+                const existsFn = window.__TAURI__?.fs?.exists;
+                if (typeof existsFn === "function") {
+                    try {
+                        if (await existsFn(newPath)) {
+                            window.alert(t("homeFileAlreadyExists"));
+                            return;
+                        }
+                    } catch {}
+                }
+
+                await renameFn(filePath, newPath);
+                renamePathInStorage(filePath, newPath);
+                await Promise.allSettled([
+                    renderFavorites(),
+                    renderRecentFiles(),
+                ]);
+            } catch (err) {
+                console.error(err);
+                window.alert(String(err?.message || err || t("homeRenameFailed")));
+            }
+        }
+
+        const FAVORITES_VIEW_MODE_KEY = "pdfHomeFavoritesViewMode.v1";
+        const RECENT_VIEW_MODE_KEY = "pdfHomeRecentViewMode.v1";
+        function getStoredViewMode(key) {
+            try {
+                const val = localStorage.getItem(key);
+                if (val === "grid" || val === "list") return val;
+            } catch {}
+            try {
+                const legacy = localStorage.getItem(VIEW_MODE_KEY);
+                if (legacy === "grid" || legacy === "list") return legacy;
+            } catch {}
+            return "grid";
+        }
+        function applyFavoritesViewMode(mode) {
+            const next = mode === "grid" ? "grid" : "list";
+            const home = document.querySelector(".home");
+            if (home) home.dataset.favoritesView = next;
+            document.querySelectorAll(".favorites-view-mode-btn").forEach((btn) => {
+                btn.textContent = next === "grid" ? "\uF0E2" : "\uE8FD";
+                btn.classList.add("ico");
+                const label = next === "grid" ? t("homeGridView") : t("homeListView");
+                btn.title = label;
+                btn.setAttribute("aria-label", label);
+            });
+            try { localStorage.setItem(FAVORITES_VIEW_MODE_KEY, next); } catch {}
+            return next;
+        }
+        function applyRecentViewMode(mode) {
+            const next = mode === "grid" ? "grid" : "list";
+            const home = document.querySelector(".home");
+            if (home) home.dataset.recentView = next;
+            const btn = document.getElementById("recentViewModeBtn");
+            if (btn) {
+                btn.textContent = next === "grid" ? "\uF0E2" : "\uE8FD";
+                btn.classList.add("ico");
+                const label = next === "grid" ? t("homeGridView") : t("homeListView");
+                btn.title = label;
+                btn.setAttribute("aria-label", label);
+            }
+            try { localStorage.setItem(RECENT_VIEW_MODE_KEY, next); } catch {}
+            return next;
+        }
+
+        const APP_ICON_PREVIEW_SRC = new URL("./app-icon.png", location.href).href;
+
+        function isHomePowerSavingEnabled() {
+            if (document.documentElement.getAttribute("data-power-saving") === "on") return true;
+            try {
+                return localStorage.getItem("pdfAppPowerSaving.v1") === "true";
+            } catch {
+                return false;
+            }
+        }
+
+        function applyAppIconPreview(img) {
+            if (!img) return;
+            img.classList.add("app-icon-preview");
+            if (img.src !== APP_ICON_PREVIEW_SRC) img.src = APP_ICON_PREVIEW_SRC;
+        }
+
+        let pdfjsLibPromise = null;
+        const previewCache = new Map();
+        const previewObserver = new IntersectionObserver((entries) => {
+            for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                const img = entry.target;
+                previewObserver.unobserve(img);
+                const path = img.dataset.path;
+                if (!path) continue;
+                if (isHomePowerSavingEnabled()) {
+                    applyAppIconPreview(img);
+                    continue;
+                }
+                renderPdfPreview(path, img).catch(() => {});
+            }
+        }, { rootMargin: "100px" });
+
+        async function getPdfjsLib() {
+            if (!pdfjsLibPromise) {
+                pdfjsLibPromise = import("./pdfjs/build/pdf.mjs").then((lib) => {
+                    lib.GlobalWorkerOptions.workerSrc = new URL("./pdfjs/build/pdf.worker.mjs", import.meta.url).href;
+                    return lib;
+                });
+            }
+            return pdfjsLibPromise;
+        }
+
+        async function createPdfPreview(path, pageNumber = 1) {
+            const page = Number.isInteger(pageNumber) && pageNumber > 0 ? pageNumber : 1;
+            const cacheKey = `${path}\0${page}`;
+            if (previewCache.has(cacheKey)) return previewCache.get(cacheKey);
+            const promise = (async () => {
+                if (isHomePowerSavingEnabled()) return null;
+                const exists = window.__TAURI__?.fs?.exists;
+                if (typeof exists === "function") {
+                    try {
+                        if (!(await exists(path))) return null;
+                    } catch {}
+                }
+                const lib = await getPdfjsLib();
+                const bytes = await window.__TAURI__.fs.readFile(path);
+                const loadingTask = lib.getDocument({ data: bytes });
+                try {
+                    const pdf = await loadingTask.promise;
+                    const pdfPage = await pdf.getPage(page);
+                    const viewport = pdfPage.getViewport({ scale: 0.25 });
+                    const canvas = document.createElement("canvas");
+                    const context = canvas.getContext("2d");
+                    canvas.width = Math.max(1, Math.floor(viewport.width));
+                    canvas.height = Math.max(1, Math.floor(viewport.height));
+                    await pdfPage.render({ canvasContext: context, viewport }).promise;
+                    return canvas.toDataURL("image/png");
+                } finally {
+                    try { await loadingTask.destroy(); } catch {}
+                }
+            })().catch(() => null);
+            previewCache.set(cacheKey, promise);
+            return promise;
+        }
+
+        async function renderPdfPreview(path, img) {
+            if (isHomePowerSavingEnabled()) {
+                if (img?.isConnected) applyAppIconPreview(img);
+                return;
+            }
+            img?.classList.remove("app-icon-preview");
+            const pageNumber = getPreviewPage(path);
+            const dataUrl = await createPdfPreview(path, pageNumber);
+            if (dataUrl && img?.isConnected) {
+                img.src = dataUrl;
+            } else if (img?.isConnected) {
+                img.removeAttribute("src");
+            }
+        }
+
+        function clearPreviewCache(path) {
+            if (typeof path !== "string" || !path) return;
+            const prefix = `${path}\0`;
+            for (const key of previewCache.keys()) {
+                if (key === path || key.startsWith(prefix)) previewCache.delete(key);
+            }
+        }
+
+        function queuePreview(img, path) {
+            if (!img || !path) return;
+            img.dataset.path = path;
+            img.alt = "";
+            img.loading = "lazy";
+            img.decoding = "async";
+            img.classList.add("file-preview");
+            if (isHomePowerSavingEnabled()) {
+                try { previewObserver.unobserve(img); } catch {}
+                applyAppIconPreview(img);
+                return;
+            }
+            img.classList.remove("app-icon-preview");
+            img.removeAttribute("src");
+            previewObserver.observe(img);
+        }
+
+        function promptPreviewPage(path) {
+            const current = getPreviewPage(path);
+            const input = window.prompt(t("homePreviewPagePrompt"), String(current));
+            if (input == null) return;
+            const page = Number.parseInt(input.trim(), 10);
+            if (!Number.isInteger(page) || page < 1) {
+                window.alert(t("homePreviewPageInvalid"));
+                return;
+            }
+            setPreviewPage(path, page);
+            clearPreviewCache(path);
+            renderFavorites().catch((err) => console.error(err));
+            renderRecentFiles().catch((err) => console.error(err));
+        }
+
+        async function openPath(path, favoriteFolderId = null) {
+            if (!path) return;
+            try {
+                if (favoriteFolderId) localStorage.setItem(EXPANDED_FAVORITE_FOLDER_KEY, favoriteFolderId);
+            } catch {}
+            addRecentFile(path);
+            let openInNewWindow = false;
+            try { openInNewWindow = localStorage.getItem("pdfOpenInNewWindow.v1") === "true"; } catch {}
+            if (openInNewWindow) {
+                const opened = await openInNewViewerWindow(path);
+                if (opened) return;
+            }
+            window.location.href = "index.html?open=" + encodeURIComponent(path);
+        }
+
+        async function pickPdfFile() {
+            const tauri = window.__TAURI__;
+            if (!tauri?.dialog?.open) return null;
+            const selected = await tauri.dialog.open({
+                filters: [{ name: "PDF", extensions: ["pdf"] }],
+                multiple: false,
+                directory: false
+            });
+            const path = Array.isArray(selected) ? selected[0] : selected;
+            return path || null;
+        }
+
+        async function pickDirectory() {
+            const tauri = window.__TAURI__;
+            if (!tauri?.dialog?.open) return null;
+            const selected = await tauri.dialog.open({
+                directory: true,
+                multiple: false
+            });
+            const path = Array.isArray(selected) ? selected[0] : selected;
+            return path || null;
+        }
+
+        function basename(path) {
+            if (typeof path !== "string") return "";
+            return path.split(/[/\\]/).filter(Boolean).pop() || path;
+        }
+
+        function joinPath(dir, name) {
+            const sep = dir.includes("\\") ? "\\" : "/";
+            return dir.endsWith("\\") || dir.endsWith("/") ? dir + name : dir + sep + name;
+        }
+
+        async function collectPdfFiles(dirPath) {
+            const readDir = window.__TAURI__?.fs?.readDir;
+            if (!readDir) return [];
+            const results = [];
+            const stack = [dirPath];
+            while (stack.length) {
+                const current = stack.pop();
+                let entries = [];
+                try {
+                    entries = await readDir(current);
+                } catch {
+                    continue;
+                }
+                for (const entry of entries || []) {
+                    const name = entry?.name;
+                    if (!name) continue;
+                    const fullPath = joinPath(current, name);
+                    if (entry.isDirectory) {
+                        stack.push(fullPath);
+                    } else if (/\.pdf$/i.test(name)) {
+                        results.push(fullPath);
+                    }
+                }
+            }
+            return results;
+        }
+
+        async function importFavoriteFolder() {
+            const dirPath = await pickDirectory();
+            if (!dirPath) return;
+            const files = await collectPdfFiles(dirPath);
+            if (!files.length) {
+                window.alert(t("homeNoPdfInFolder"));
+                return;
+            }
+            const folderName = basename(dirPath) || t("homeImportedFolder");
+            const folder = createFavoriteFolder(folderName, dirPath);
+            setFavoriteFolderFiles(folder.id, files);
+            renderFavorites().catch((err) => console.error(err));
+        }
+
+        const FOLDER_BRUSH_COLORS = [
+            ["White", "#ffffff"], ["Light gray", "#cccccc"], ["Gray", "#808080"], ["Black", "#000000"],
+            ["Brown", "#b87333"], ["Red", "#ff0000"], ["Orange", "#ff8800"], ["Yellow", "#ffdd00"],
+            ["Light green", "#88ee22"], ["Green", "#00bb44"], ["Cyan", "#00bbcc"], ["Light blue", "#44bbff"],
+            ["Blue", "#2255ff"], ["Purple", "#9933ff"], ["Magenta", "#ee00dd"], ["Pink", "#ff77aa"],
+        ];
+        const folderColorPalette = document.getElementById("folderColorPalette");
+        const folderColorPaletteTitle = document.getElementById("folderColorPaletteTitle");
+        const folderColorPaletteClose = document.getElementById("folderColorPaletteClose");
+        const folderColorSwatches = document.getElementById("folderColorSwatches");
+        const folderColorForm = document.getElementById("folderColorForm");
+        const folderColorHex = document.getElementById("folderColorHex");
+        const folderColorPicker = document.getElementById("folderColorPicker");
+        const folderColorReset = document.getElementById("folderColorReset");
+        let folderColorTargetId = null;
+        let folderColorAnchor = null;
+
+        function positionFolderColorPalette() {
+            if (!folderColorAnchor || folderColorPalette.hidden) return;
+            const a = folderColorAnchor.getBoundingClientRect();
+            const w = folderColorPalette.offsetWidth || 236;
+            const h = folderColorPalette.offsetHeight || 320;
+            const margin = 8;
+            const gap = 12;
+            const rightSpace = window.innerWidth - a.right - margin;
+            const leftSpace = a.left - margin;
+            let x = rightSpace >= w + gap ? a.right + gap : leftSpace >= w + gap ? a.left - w - gap : (rightSpace >= leftSpace ? a.right + gap : a.left - w - gap);
+            let y = a.top + a.height / 2 - h / 2;
+            x = Math.max(margin, Math.min(window.innerWidth - w - margin, x));
+            y = Math.max(margin, Math.min(window.innerHeight - h - margin, y));
+            folderColorPalette.style.left = Math.round(x) + "px";
+            folderColorPalette.style.top = Math.round(y) + "px";
+        }
+
+        function refreshFolderColorPalette(color) {
+            const c = typeof color === "string" && /^#[0-9a-fA-F]{6}$/.test(color) ? color.toLowerCase() : "#4a90d9";
+            folderColorHex.value = c;
+            folderColorPicker.value = c;
+            folderColorSwatches.querySelectorAll(".palette-swatch").forEach((btn) => {
+                const selected = btn.dataset.color === c;
+                btn.classList.toggle("selected", selected);
+                btn.setAttribute("aria-pressed", String(selected));
+            });
+        }
+
+        function closeFolderColorPalette() {
+            folderColorPalette.hidden = true;
+            folderColorTargetId = null;
+            folderColorAnchor = null;
+        }
+
+        function applyFolderPaletteColor(color) {
+            const c = typeof color === "string" ? color.trim().toLowerCase() : "";
+            if (!/^#[0-9a-f]{6}$/.test(c) || !folderColorTargetId) return;
+            const targetId = folderColorTargetId;
+            try { setFavoriteFolderColor(targetId, c); } catch {}
+            try {
+                const key = "pdfFavoriteFolders.v1";
+                const raw = localStorage.getItem(key);
+                const arr = raw ? JSON.parse(raw) : [];
+                if (Array.isArray(arr)) {
+                    const f = arr.find((x) => x && x.id === targetId);
+                    if (f) { f.color = c; localStorage.setItem(key, JSON.stringify(arr)); }
+                }
+            } catch {}
+            refreshFolderColorPalette(c);
+            const dc = adjustFolderColor(c) || c;
+            const isActive = expandedFavoriteFolderId === targetId;
+            const applyTileColor = (tile) => {
+                if (isActive) {
+                    const r = parseInt(dc.slice(1, 3), 16), g = parseInt(dc.slice(3, 5), 16), b = parseInt(dc.slice(5, 7), 16);
+                    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+                    tile.style.setProperty("background", dc, "important");
+                    tile.style.setProperty("color", lum > 0.6 ? "#1a1a1a" : "#ffffff", "important");
+                    const selectedBorder = document.documentElement.getAttribute("data-app-theme") === "dark" ? "#f1c40f" : "#b7950b";
+                    tile.style.setProperty("border-color", selectedBorder, "important");
+                    tile.style.setProperty("border-width", "2px", "important");
+                    tile.style.boxShadow = `0 0 0 2px ${selectedBorder}`;
+                } else {
+                    tile.style.setProperty("background", dc, "important");
+                    tile.style.setProperty("border-color", dc, "important");
+                    tile.style.removeProperty("border-width");
+                    const r = parseInt(dc.slice(1, 3), 16), g = parseInt(dc.slice(3, 5), 16), b = parseInt(dc.slice(5, 7), 16);
+                    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+                    tile.style.setProperty("color", lum > 0.6 ? "#1a1a1a" : "#ffffff", "important");
+                    tile.style.removeProperty("box-shadow");
+                }
+            };
+            document.querySelectorAll(`.folder-tile[data-folder-id="${CSS.escape(targetId)}"]`).forEach(applyTileColor);
+            document.querySelectorAll(`.folder-details[data-folder-id="${CSS.escape(targetId)}"]`).forEach((d) => applyFolderColorToDetails(d, c));
+            renderFavorites().catch((err) => console.error(err)).finally(() => {
+                if (folderColorTargetId !== targetId) return;
+                const details = document.querySelector(`.folder-details[data-folder-id="${CSS.escape(targetId)}"]`);
+                const btn = details?.querySelector('[data-folder-color-btn="1"]');
+                if (btn) { folderColorAnchor = btn; positionFolderColorPalette(); }
+                else { closeFolderColorPalette(); }
+            });
+        }
+
+        function openFolderColorPalette(folder, anchorBtn) {
+            if (!folder || !anchorBtn) return;
+            folderColorTargetId = folder.id;
+            folderColorAnchor = anchorBtn;
+            folderColorPaletteTitle.textContent = t("homeFolderColorTitle", { name: folder.name });
+            folderColorPalette.hidden = false;
+            refreshFolderColorPalette(folder.color || "#4a90d9");
+            positionFolderColorPalette();
+            requestAnimationFrame(positionFolderColorPalette);
+        }
+
+        for (const [label, color] of FOLDER_BRUSH_COLORS) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "palette-swatch";
+            b.dataset.color = color;
+            b.style.backgroundColor = color;
+            b.setAttribute("aria-label", `${label} ${color}`);
+            b.setAttribute("aria-pressed", "false");
+            folderColorSwatches.appendChild(b);
+        }
+        folderColorSwatches.addEventListener("click", (e) => {
+            const btn = e.target.closest(".palette-swatch");
+            if (btn?.dataset.color) applyFolderPaletteColor(btn.dataset.color);
+        });
+
+        folderColorPaletteClose.addEventListener("click", closeFolderColorPalette);
+        folderColorForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            applyFolderPaletteColor(folderColorHex.value);
+        });
+        folderColorHex.addEventListener("input", () => {
+            const v = folderColorHex.value.trim().toLowerCase();
+            if (/^#[0-9a-f]{6}$/.test(v)) folderColorPicker.value = v;
+        });
+        folderColorPicker.addEventListener("input", () => {
+            const v = folderColorPicker.value.toLowerCase();
+            folderColorHex.value = v;
+            applyFolderPaletteColor(v);
+        });
+        folderColorReset.addEventListener("click", () => {
+            if (!folderColorTargetId) return;
+            const targetId = folderColorTargetId;
+            try { setFavoriteFolderColor(targetId, ""); } catch {}
+            try {
+                const key = "pdfFavoriteFolders.v1";
+                const raw = localStorage.getItem(key);
+                const arr = raw ? JSON.parse(raw) : [];
+                if (Array.isArray(arr)) {
+                    const f = arr.find((x) => x && x.id === targetId);
+                    if (f) { f.color = ""; localStorage.setItem(key, JSON.stringify(arr)); }
+                }
+            } catch {}
+            document.querySelectorAll(`.folder-tile[data-folder-id="${CSS.escape(targetId)}"]`).forEach((tile) => {
+                tile.style.removeProperty("background");
+                tile.style.removeProperty("border-color");
+                tile.style.removeProperty("color");
+                tile.style.removeProperty("box-shadow");
+                tile.style.removeProperty("border-width");
+            });
+            document.querySelectorAll(`.folder-details[data-folder-id="${CSS.escape(targetId)}"]`).forEach((d) => applyFolderColorToDetails(d, ""));
+            closeFolderColorPalette();
+            renderFavorites().catch((err) => console.error(err));
+        });
+        document.addEventListener("pointerdown", (e) => {
+            if (folderColorPalette.hidden) return;
+            const t = e.target;
+            if (t instanceof Node && (folderColorPalette.contains(t) || folderColorAnchor?.contains(t))) return;
+            closeFolderColorPalette();
+        }, true);
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && !folderColorPalette.hidden) {
+                e.preventDefault();
+                closeFolderColorPalette();
+            }
+        });
+        window.addEventListener("resize", () => { if (!folderColorPalette.hidden) positionFolderColorPalette(); });
+        new MutationObserver(() => { renderFavorites().catch((err) => console.error(err)); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-app-theme"] });
+
+        function adjustFolderColor(hex) {
+            if (typeof hex !== "string" || !/^#[0-9a-fA-F]{6}$/.test(hex)) return "";
+            const r = parseInt(hex.slice(1, 3), 16) / 255;
+            const g = parseInt(hex.slice(3, 5), 16) / 255;
+            const b = parseInt(hex.slice(5, 7), 16) / 255;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            let h = 0, s = 0, l = (max + min) / 2;
+            if (max !== min) {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                    case g: h = (b - r) / d + 2; break;
+                    default: h = (r - g) / d + 4; break;
+                }
+                h /= 6;
+            }
+            const theme = document.documentElement.getAttribute("data-app-theme");
+            if (theme === "dark") {
+                l = Math.max(0, l * 0.55);
+                s = Math.max(0, s * 0.85);
+            } else {
+                l = Math.min(1, l * 0.82 + 0.08);
+                s = Math.max(0, s * 0.75);
+            }
+            const hue2rgb = (p, q, t) => {
+                if (t < 0) t += 1; if (t > 1) t -= 1;
+                if (t < 1 / 6) return p + (q - p) * 6 * t;
+                if (t < 1 / 2) return q;
+                if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+                return p;
+            };
+            let rr, gg, bb;
+            if (s === 0) { rr = gg = bb = l; }
+            else {
+                const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                const p = 2 * l - q;
+                rr = hue2rgb(p, q, h + 1 / 3);
+                gg = hue2rgb(p, q, h);
+                bb = hue2rgb(p, q, h - 1 / 3);
+            }
+            const toHex = (v) => Math.round(v * 255).toString(16).padStart(2, "0");
+            return `#${toHex(rr)}${toHex(gg)}${toHex(bb)}`;
+        }
+
+        function applyFolderColorToDetails(details, color) {
+            if (!details) return;
+            const c = adjustFolderColor(color);
+            if (c) {
+                details.style.borderColor = c;
+                details.style.background = `color-mix(in srgb, ${c} 18%, transparent)`;
+            } else {
+                details.style.borderColor = "";
+                details.style.background = "";
+            }
+        }
+
+        function shouldReduceFolderAnimation() {
+            return document.documentElement.getAttribute("data-power-saving") === "on"
+                || document.documentElement.getAttribute("data-animations") === "off";
+        }
+
+        function animateFolderDetailsOpen(details) {
+            if (!details) return;
+            details.classList.remove("closing");
+            details.classList.add("open");
+            if (shouldReduceFolderAnimation()) {
+                details.style.maxHeight = "none";
+                details.style.overflow = "";
+                return;
+            }
+            details.style.overflow = "hidden";
+            details.style.maxHeight = "0px";
+            details.getBoundingClientRect();
+            requestAnimationFrame(() => {
+                details.style.maxHeight = `${details.scrollHeight + 2}px`;
+                const onEnd = (e) => {
+                    if (e.propertyName !== "max-height") return;
+                    details.removeEventListener("transitionend", onEnd);
+                    if (details.classList.contains("open")) {
+                        details.style.maxHeight = "none";
+                        details.style.overflow = "";
+                    }
+                };
+                details.addEventListener("transitionend", onEnd);
+            });
+        }
+
+        function animateFolderDetailsClose(details) {
+            return new Promise((resolve) => {
+                if (!details || details.classList.contains("closing")) { resolve(); return; }
+                details.classList.remove("open");
+                details.classList.add("closing");
+                if (shouldReduceFolderAnimation()) {
+                    details.style.maxHeight = "0px";
+                    details.style.overflow = "hidden";
+                    resolve();
+                    return;
+                }
+                const h = Math.max(details.scrollHeight, details.offsetHeight);
+                details.style.overflow = "hidden";
+                details.style.maxHeight = `${h}px`;
+                details.getBoundingClientRect();
+                requestAnimationFrame(() => {
+                    details.style.maxHeight = "0px";
+                });
+                let done = false;
+                const finish = () => {
+                    if (done) return;
+                    done = true;
+                    details.removeEventListener("transitionend", onEnd);
+                    resolve();
+                };
+                const onEnd = (e) => {
+                    if (e.propertyName !== "max-height") return;
+                    finish();
+                };
+                details.addEventListener("transitionend", onEnd);
+                setTimeout(finish, 280);
+            });
+        }
+
+        async function createFavoriteFolderDetails(folder) {
+            const details = document.createElement("div");
+            details.className = "folder-details";
+            details.dataset.folderId = folder.id;
+            applyFolderColorToDetails(details, folder.color);
+
+            const actions = document.createElement("div");
+            actions.className = "folder-actions";
+
+            const sortSelect = document.createElement("select");
+            sortSelect.className = "sort-select";
+            sortSelect.setAttribute("aria-label", t("homeSortFolderFiles"));
+            const sortOptions = [
+                ["manual", t("homeSortManual")],
+                ["name-asc", t("homeSortNameAsc")],
+                ["name-desc", t("homeSortNameDesc")],
+                ["modified-desc", t("homeSortModifiedNewest")],
+                ["modified-asc", t("homeSortModifiedOldest")],
+                ["created-desc", t("homeSortCreatedNewest")],
+                ["created-asc", t("homeSortCreatedOldest")],
+            ];
+            for (const [value, label] of sortOptions) {
+                const opt = document.createElement("option");
+                opt.value = value;
+                opt.textContent = label;
+                sortSelect.append(opt);
+            }
+            sortSelect.value = folder.sortMode || "name-asc";
+            sortSelect.addEventListener("change", () => {
+                setFavoriteFolderSortMode(folder.id, sortSelect.value);
+                renderFavorites().catch((err) => console.error(err));
+            });
+
+            const addFileBtn = document.createElement("button");
+            addFileBtn.type = "button";
+            addFileBtn.className = "ico";
+            addFileBtn.textContent = "\uE710";
+            addFileBtn.setAttribute("aria-label", t("homeAddFile"));
+            addFileBtn.title = t("homeAddFile");
+            addFileBtn.addEventListener("click", async () => {
+                const path = await pickPdfFile();
+                if (!path) return;
+                addFileToFavoriteFolder(folder.id, path);
+                renderFavorites().catch((err) => console.error(err));
+            });
+
+            const createEmptyBtn = document.createElement("button");
+            createEmptyBtn.type = "button";
+            createEmptyBtn.className = "ico";
+            createEmptyBtn.textContent = "\uE7C3";
+            createEmptyBtn.setAttribute("aria-label", t("homeCreateEmptyFile"));
+            createEmptyBtn.title = t("homeCreateEmptyFile");
+            createEmptyBtn.addEventListener("click", async () => {
+                try {
+                    const path = await createAndSaveEmptyPdf();
+                    if (!path) return;
+                    addFileToFavoriteFolder(folder.id, path);
+                    addRecentFile(path);
+                    renderFavorites().catch((err) => console.error(err));
+                    renderRecentFiles().catch((err) => console.error(err));
+                } catch (err) {
+                    console.error(err);
+                    window.alert(String(err?.message || err || t("homeCreateEmptyPdfFailed")));
+                }
+            });
+
+            let refreshBtn = null;
+            if (folder.sourcePath) {
+                refreshBtn = document.createElement("button");
+                refreshBtn.type = "button";
+                refreshBtn.className = "folder-refresh-btn ico";
+                refreshBtn.textContent = "\uE72C";
+                refreshBtn.setAttribute("aria-label", t("homeRefresh"));
+                refreshBtn.title = t("homeRefresh");
+                refreshBtn.addEventListener("click", async () => {
+                    try {
+                        const files = await collectPdfFiles(folder.sourcePath);
+                        setFavoriteFolderFiles(folder.id, files);
+                        renderFavorites().catch((err) => console.error(err));
+                    } catch (err) {
+                        console.error(err);
+                        window.alert(t("homeRefreshFolderFailed"));
+                    }
+                });
+            }
+
+            const renameBtn = document.createElement("button");
+            renameBtn.type = "button";
+            renameBtn.className = "ico";
+            renameBtn.textContent = "\uE8AC";
+            renameBtn.setAttribute("aria-label", t("homeRename"));
+            renameBtn.title = t("homeRename");
+            renameBtn.addEventListener("click", () => {
+                const name = window.prompt(t("homeFolderNamePrompt"), folder.name);
+                if (name == null) return;
+                renameFavoriteFolder(folder.id, name);
+                renderFavorites().catch((err) => console.error(err));
+            });
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.className = "ico danger";
+            deleteBtn.textContent = "\uE74D";
+            deleteBtn.setAttribute("aria-label", t("homeRemoveFolder"));
+            deleteBtn.title = t("homeRemoveFolder");
+            deleteBtn.addEventListener("click", async () => {
+                const message = t("homeFolderRemoveConfirm", { name: folder.name });
+                const ok = window.__TAURI__?.dialog?.ask
+                    ? await window.__TAURI__.dialog.ask(message, { title: t("confirmTitle"), kind: "warning" })
+                    : window.confirm(message);
+                if (!ok) return;
+                if (expandedFavoriteFolderId === folder.id) {
+                    expandedFavoriteFolderId = null;
+                    try { localStorage.removeItem(EXPANDED_FAVORITE_FOLDER_KEY); } catch {}
+                }
+                deleteFavoriteFolder(folder.id);
+                renderFavorites().catch((err) => console.error(err));
+            });
+
+            const colorBtn = document.createElement("button");
+            colorBtn.type = "button";
+            colorBtn.className = "ico";
+            colorBtn.textContent = "\uE790";
+            colorBtn.setAttribute("aria-label", t("homeFolderColor"));
+            colorBtn.title = t("homeFolderColor");
+            colorBtn.dataset.folderColorBtn = "1";
+            colorBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                openFolderColorPalette(folder, colorBtn);
+            });
+
+            const tail = refreshBtn ? [refreshBtn, sortSelect] : [sortSelect];
+            actions.append(addFileBtn, createEmptyBtn, renameBtn, colorBtn, deleteBtn, ...tail);
+
+            const filesList = document.createElement("ul");
+            filesList.className = "folder-files";
+
+            let sortedFiles = await sortFilePaths(folder.files, folder.sortMode || "name-asc");
+            if (sortedFiles.length >= 10) {
+                const isGrid = document.querySelector(".home")?.dataset.favoritesView === "grid";
+                if (isGrid) {
+                    const containerWidth = filesList.clientWidth || document.getElementById("favoritesContainer")?.clientWidth || document.querySelector(".home")?.clientWidth || 800;
+                    const cols = Math.max(1, Math.floor((containerWidth + 12) / (140 + 12)));
+                    const fullRows = Math.floor(sortedFiles.length / cols) * cols;
+                    if (fullRows >= cols) sortedFiles = sortedFiles.slice(0, fullRows);
+                }
+            }
+
+            const clearDragIndicators = () => {
+                filesList.querySelectorAll(".drag-over-before, .drag-over-after, .dragging").forEach((el) => {
+                    el.classList.remove("drag-over-before", "drag-over-after", "dragging");
+                });
+            };
+
+            const persistFileOrder = () => {
+                const newOrder = [...filesList.querySelectorAll(".folder-file[data-file-path]")]
+                    .map((el) => el.dataset.filePath)
+                    .filter((v) => typeof v === "string" && v);
+                if (!newOrder.length) return;
+                setFavoriteFolderFiles(folder.id, newOrder);
+                if ((folder.sortMode || "name-asc") !== "manual") {
+                    setFavoriteFolderSortMode(folder.id, "manual");
+                    folder.sortMode = "manual";
+                    sortSelect.value = "manual";
+                }
+            };
+
+            if (!sortedFiles.length) {
+                const empty = document.createElement("p");
+                empty.className = "folder-empty";
+                empty.textContent = t("homeNoFavoriteFilesInFolder");
+                filesList.append(empty);
+            } else {
+                let dragState = null;
+                let suppressClickUntil = 0;
+
+                const getDropTarget = (clientX, clientY, draggedEl) => {
+                    const items = [...filesList.querySelectorAll(".folder-file[data-file-path]")].filter((el) => el !== draggedEl);
+                    if (!items.length) return null;
+                    let closest = null;
+                    let closestDist = Number.POSITIVE_INFINITY;
+                    for (const item of items) {
+                        const rect = item.getBoundingClientRect();
+                        const cx = rect.left + rect.width / 2;
+                        const cy = rect.top + rect.height / 2;
+                        const dist = Math.hypot(clientX - cx, clientY - cy);
+                        const before = clientX < cx;
+                        if (dist < closestDist) {
+                            closestDist = dist;
+                            closest = { item, before };
+                        }
+                    }
+                    return closest;
+                };
+
+                const finishDrag = (commit) => {
+                    if (!dragState) return;
+                    const state = dragState;
+                    dragState = null;
+                    if (state.holdTimer) { clearTimeout(state.holdTimer); state.holdTimer = null; }
+                    try { state.item.releasePointerCapture(state.pointerId); } catch {}
+                    state.item.classList.remove("dragging");
+                    if (state.prevTouchAction !== undefined) state.item.style.touchAction = state.prevTouchAction;
+                    clearDragIndicators();
+                    if (state.active || state.scrollMode) suppressClickUntil = Date.now() + 400;
+                    if (commit && state.active && state.dropTarget?.item?.isConnected) {
+                        const { item: targetItem, before } = state.dropTarget;
+                        if (targetItem !== state.item) {
+                            const ref = before ? targetItem : targetItem.nextSibling;
+                            if (ref !== state.item && state.item.nextSibling !== ref) {
+                                filesList.insertBefore(state.item, ref);
+                            }
+                        }
+                        persistFileOrder();
+                    }
+                };
+
+                for (const filePath of sortedFiles) {
+                    const fileItem = document.createElement("li");
+                    fileItem.className = "folder-file";
+                    fileItem.dataset.filePath = filePath;
+
+                    const fileBtn = document.createElement("button");
+                    fileBtn.type = "button";
+                    fileBtn.className = "folder-file-btn";
+                    fileBtn.title = filePath;
+
+                    const preview = document.createElement("img");
+                    preview.draggable = false;
+                    queuePreview(preview, filePath);
+
+                    const fileName = document.createElement("span");
+                    fileName.className = "folder-file-name";
+                    fileName.textContent = filePath.split(/[/\\]/).pop() || filePath;
+                    fileBtn.append(preview, fileName);
+                    fileItem.addEventListener("click", (e) => {
+                        if (e.target.closest(".file-option-btn, .file-options-menu")) return;
+                        if (dragState?.active || Date.now() < suppressClickUntil) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            return;
+                        }
+                        openPath(filePath, folder.id);
+                    });
+
+                    const optionBtn = createFileOptionButton(() => [
+                        { icon: "\uE838", label: "Open", fn: () => openPath(filePath, folder.id) },
+                        { icon: "\uE8AC", label: "Rename", fn: () => { renamePdfFile(filePath).catch((err) => console.error(err)); } },
+                        { icon: "\uE890", label: "Change preview page", fn: () => promptPreviewPage(filePath) },
+                        { icon: "\uE74D", label: "Remove from folder", danger: true, fn: () => {
+                            removeFileFromFavoriteFolder(folder.id, filePath);
+                            renderFavorites().catch((err) => console.error(err));
+                        } },
+                    ]);
+
+                    fileItem.addEventListener("pointerdown", (e) => {
+                        if (e.button !== 0) return;
+                        if (e.target.closest(".file-option-btn, .file-options-menu")) return;
+                        if (dragState?.holdTimer) { clearTimeout(dragState.holdTimer); }
+                        dragState = {
+                            item: fileItem,
+                            pointerId: e.pointerId,
+                            startX: e.clientX,
+                            startY: e.clientY,
+                            lastX: e.clientX,
+                            lastY: e.clientY,
+                            active: false,
+                            scrollMode: false,
+                            dropTarget: null,
+                            holdTimer: null,
+                        };
+                        const state = dragState;
+                        try { fileItem.setPointerCapture(e.pointerId); } catch {}
+                        state.holdTimer = setTimeout(() => {
+                            if (dragState !== state || state.active || state.scrollMode) return;
+                            state.holdTimer = null;
+                            state.active = true;
+                            state.item.classList.add("dragging");
+                            state.prevTouchAction = state.item.style.touchAction;
+                            state.item.style.touchAction = "none";
+                        }, 300);
+                    });
+
+                    fileItem.addEventListener("pointermove", (e) => {
+                        if (!dragState || dragState.item !== fileItem || dragState.pointerId !== e.pointerId) return;
+                        const dx = e.clientX - dragState.startX;
+                        const dy = e.clientY - dragState.startY;
+                        const deltaX = e.clientX - dragState.lastX;
+                        const deltaY = e.clientY - dragState.lastY;
+                        dragState.lastX = e.clientX;
+                        dragState.lastY = e.clientY;
+                        if (!dragState.active) {
+                            if (!dragState.scrollMode && Math.hypot(dx, dy) > 6) {
+                                if (dragState.holdTimer) { clearTimeout(dragState.holdTimer); dragState.holdTimer = null; }
+                                dragState.scrollMode = true;
+                            }
+                            if (dragState.scrollMode) {
+                                window.scrollBy({ left: -deltaX, top: -deltaY, behavior: "auto" });
+                            }
+                            return;
+                        }
+                        e.preventDefault();
+                        clearDragIndicators();
+                        fileItem.classList.add("dragging");
+                        const target = getDropTarget(e.clientX, e.clientY, fileItem);
+                        dragState.dropTarget = target;
+                        if (!target) return;
+                        target.item.classList.toggle("drag-over-before", target.before);
+                        target.item.classList.toggle("drag-over-after", !target.before);
+                    });
+
+                    fileItem.addEventListener("pointerup", (e) => {
+                        if (!dragState || dragState.item !== fileItem || dragState.pointerId !== e.pointerId) return;
+                        finishDrag(true);
+                    });
+                    fileItem.addEventListener("pointercancel", (e) => {
+                        if (!dragState || dragState.item !== fileItem || dragState.pointerId !== e.pointerId) return;
+                        finishDrag(false);
+                    });
+                    fileItem.addEventListener("lostpointercapture", () => {
+                        if (dragState?.item === fileItem) finishDrag(false);
+                    });
+
+                    fileItem.append(fileBtn, optionBtn);
+                    filesList.append(fileItem);
+                }
+            }
+
+            details.append(actions, filesList);
+            return details;
+        }
+
+        async function renderFavorites() {
+            closeFileOptionsMenu();
+            const container = document.getElementById("favoritesContainer");
+            let folders = getFavoriteFolders();
+            try {
+                const raw = localStorage.getItem("pdfFavoriteFolders.v1");
+                const arr = raw ? JSON.parse(raw) : [];
+                if (Array.isArray(arr)) {
+                    const colorById = new Map(arr.filter((f) => f && typeof f.id === "string").map((f) => [f.id, typeof f.color === "string" && /^#[0-9a-fA-F]{6}$/.test(f.color) ? f.color : ""]));
+                    folders = folders.map((f) => ({ ...f, color: f.color || colorById.get(f.id) || "" }));
+                }
+            } catch {}
+            const prevOpenDetailsId = container.querySelector(".folder-details:not(.closing)")?.dataset.folderId || "";
+            container.replaceChildren();
+
+            if (favoritesSearchQuery) {
+                const q = favoritesSearchQuery;
+                const matches = [];
+                for (const folder of folders) {
+                    const files = Array.isArray(folder.files) ? folder.files : [];
+                    for (const filePath of files) {
+                        if (typeof filePath !== "string") continue;
+                        const name = filePath.split(/[/\\]/).pop() || filePath;
+                        if (name.toLowerCase().includes(q)) matches.push({ filePath, folder });
+                    }
+                }
+                if (!matches.length) {
+                    const empty = document.createElement("p");
+                    empty.className = "recent-empty";
+                    empty.textContent = t("homeNoMatchingFiles");
+                    container.append(empty);
+                    return;
+                }
+                const list = document.createElement("ul");
+                list.className = "folder-files favorites-search-results";
+                for (const { filePath, folder } of matches) {
+                    const fileItem = document.createElement("li");
+                    fileItem.className = "folder-file";
+                    const fileBtn = document.createElement("button");
+                    fileBtn.type = "button";
+                    fileBtn.className = "folder-file-btn";
+                    fileBtn.title = filePath;
+                    const preview = document.createElement("img");
+                    preview.draggable = false;
+                    queuePreview(preview, filePath);
+                    const nameWrap = document.createElement("span");
+                    nameWrap.className = "folder-file-name-wrap";
+                    const fileName = document.createElement("span");
+                    fileName.className = "folder-file-name";
+                    fileName.textContent = filePath.split(/[/\\]/).pop() || filePath;
+                    const folderName = document.createElement("span");
+                    folderName.className = "folder-file-folder-name";
+                    folderName.textContent = folder.name || t("homeNewFolder");
+                    nameWrap.append(fileName, folderName);
+                    fileBtn.append(preview, nameWrap);
+                    fileBtn.addEventListener("click", () => openPath(filePath, folder.id));
+                    fileItem.append(fileBtn);
+                    list.append(fileItem);
+                }
+                container.append(list);
+                return;
+            }
+
+            if (expandedFavoriteFolderId && !folders.some((folder) => folder.id === expandedFavoriteFolderId)) {
+                expandedFavoriteFolderId = null;
+                try { localStorage.removeItem(EXPANDED_FAVORITE_FOLDER_KEY); } catch {}
+            }
+
+            if (!folders.length) {
+                const empty = document.createElement("p");
+                empty.className = "recent-empty";
+                empty.textContent = t("homeNoFolders");
+                container.append(empty);
+                return;
+            }
+
+            let dragState = null;
+            let suppressClickUntil = 0;
+
+            const clearDragIndicators = () => {
+                container.querySelectorAll(".folder-tile.drag-over-before, .folder-tile.drag-over-after, .folder-tile.dragging").forEach((el) => {
+                    el.classList.remove("drag-over-before", "drag-over-after", "dragging");
+                });
+            };
+
+            const getDropTarget = (clientX, clientY, draggedEl) => {
+                const items = [...container.querySelectorAll(".folder-tile[data-folder-id]")].filter((el) => el !== draggedEl);
+                if (!items.length) return null;
+                let closest = null;
+                let closestDist = Number.POSITIVE_INFINITY;
+                for (const item of items) {
+                    const rect = item.getBoundingClientRect();
+                    const cx = rect.left + rect.width / 2;
+                    const cy = rect.top + rect.height / 2;
+                    const dist = Math.hypot(clientX - cx, clientY - cy);
+                    const before = clientX < cx;
+                    if (dist < closestDist) {
+                        closestDist = dist;
+                        closest = { item, before };
+                    }
+                }
+                return closest;
+            };
+
+            const persistFolderOrder = () => {
+                const newOrderIds = [...container.querySelectorAll(".folder-tile[data-folder-id]")]
+                    .map((el) => el.dataset.folderId)
+                    .filter((id) => typeof id === "string" && id);
+                if (!newOrderIds.length) return;
+                const current = getFavoriteFolders();
+                const byId = new Map(current.map((f) => [f.id, f]));
+                const reordered = [];
+                for (const id of newOrderIds) {
+                    const f = byId.get(id);
+                    if (f) { reordered.push(f); byId.delete(id); }
+                }
+                for (const f of byId.values()) reordered.push(f);
+                saveFavoriteFolders(reordered);
+            };
+
+            const finishDrag = (commit) => {
+                if (!dragState) return;
+                const state = dragState;
+                dragState = null;
+                if (state.holdTimer) { clearTimeout(state.holdTimer); state.holdTimer = null; }
+                try { state.item.releasePointerCapture(state.pointerId); } catch {}
+                state.item.classList.remove("dragging");
+                if (state.prevTouchAction !== undefined) state.item.style.touchAction = state.prevTouchAction;
+                clearDragIndicators();
+                if (state.active || state.scrollMode) suppressClickUntil = Date.now() + 400;
+                if (commit && state.active && state.dropTarget?.item?.isConnected) {
+                    const { item: targetItem, before } = state.dropTarget;
+                    if (targetItem !== state.item) {
+                        const ref = before ? targetItem : targetItem.nextSibling;
+                        if (ref !== state.item && state.item.nextSibling !== ref) {
+                            container.insertBefore(state.item, ref);
+                        }
+                    }
+                    persistFolderOrder();
+                    renderFavorites().catch((err) => console.error(err));
+                    return;
+                }
+                if (state.active) {
+                    renderFavorites().catch((err) => console.error(err));
+                }
+            };
+
+            const tiles = [];
+            for (const folder of folders) {
+                const tile = document.createElement("button");
+                tile.type = "button";
+                tile.className = "folder-tile" + (expandedFavoriteFolderId === folder.id ? " active" : "");
+                tile.dataset.folderId = folder.id;
+                tile.textContent = `${folder.name} (${folder.files.length})`;
+                if (folder.color) {
+                    const dc = adjustFolderColor(folder.color) || folder.color;
+                    const isActive = expandedFavoriteFolderId === folder.id;
+                    if (isActive) {
+                        const r = parseInt(dc.slice(1, 3), 16), g = parseInt(dc.slice(3, 5), 16), b = parseInt(dc.slice(5, 7), 16);
+                        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+                        tile.style.setProperty("background", dc, "important");
+                        tile.style.setProperty("color", lum > 0.6 ? "#1a1a1a" : "#ffffff", "important");
+                        const selectedBorder = document.documentElement.getAttribute("data-app-theme") === "dark" ? "#f1c40f" : "#b7950b";
+                        tile.style.setProperty("border-color", selectedBorder, "important");
+                        tile.style.setProperty("border-width", "2px", "important");
+                        tile.style.boxShadow = `0 0 0 2px ${selectedBorder}`;
+                    } else {
+                        tile.style.setProperty("background", dc, "important");
+                        tile.style.setProperty("border-color", dc, "important");
+                        tile.style.removeProperty("border-width");
+                        const r = parseInt(dc.slice(1, 3), 16);
+                        const g = parseInt(dc.slice(3, 5), 16);
+                        const b = parseInt(dc.slice(5, 7), 16);
+                        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+                        tile.style.setProperty("color", lum > 0.6 ? "#1a1a1a" : "#ffffff", "important");
+                        tile.style.removeProperty("box-shadow");
+                    }
+                } else if (expandedFavoriteFolderId === folder.id) {
+                    tile.style.boxShadow = "0 0 0 2px var(--app-accent, #2b6cb0)";
+                }
+                tile.addEventListener("click", async () => {
+                    if (dragState?.active || Date.now() < suppressClickUntil) return;
+                    const nextId = expandedFavoriteFolderId === folder.id ? null : folder.id;
+                    const currentDetails = container.querySelector(".folder-details");
+                    const doRender = () => {
+                        expandedFavoriteFolderId = nextId;
+                        try {
+                            if (expandedFavoriteFolderId) localStorage.setItem(EXPANDED_FAVORITE_FOLDER_KEY, expandedFavoriteFolderId);
+                            else localStorage.removeItem(EXPANDED_FAVORITE_FOLDER_KEY);
+                        } catch {}
+                        renderFavorites().catch((err) => console.error(err));
+                    };
+                    if (currentDetails && !currentDetails.classList.contains("closing")) {
+                        await animateFolderDetailsClose(currentDetails);
+                        if (nextId === null) {
+                            expandedFavoriteFolderId = null;
+                            try { localStorage.removeItem(EXPANDED_FAVORITE_FOLDER_KEY); } catch {}
+                            currentDetails.remove();
+                            const tile = container.querySelector(`.folder-tile[data-folder-id="${folder.id}"]`);
+                            if (tile) {
+                                tile.classList.remove("active");
+                                tile.style.removeProperty("box-shadow");
+                                tile.style.removeProperty("border-width");
+                                const dc = folder.color ? (adjustFolderColor(folder.color) || folder.color) : "";
+                                if (dc) {
+                                    tile.style.setProperty("background", dc, "important");
+                                    tile.style.setProperty("border-color", dc, "important");
+                                    const r = parseInt(dc.slice(1, 3), 16), g = parseInt(dc.slice(3, 5), 16), b = parseInt(dc.slice(5, 7), 16);
+                                    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+                                    tile.style.setProperty("color", lum > 0.6 ? "#1a1a1a" : "#ffffff", "important");
+                                } else {
+                                    tile.style.removeProperty("background");
+                                    tile.style.removeProperty("border-color");
+                                    tile.style.removeProperty("color");
+                                }
+                            }
+                        } else {
+                            doRender();
+                        }
+                    } else if (!currentDetails) {
+                        doRender();
+                    }
+                });
+
+                tile.addEventListener("pointerdown", (e) => {
+                    if (e.button !== 0) return;
+                    if (dragState?.holdTimer) { clearTimeout(dragState.holdTimer); }
+                    dragState = {
+                        item: tile,
+                        pointerId: e.pointerId,
+                        startX: e.clientX,
+                        startY: e.clientY,
+                        lastX: e.clientX,
+                        lastY: e.clientY,
+                        active: false,
+                        scrollMode: false,
+                        dropTarget: null,
+                        holdTimer: null,
+                    };
+                    const state = dragState;
+                    try { tile.setPointerCapture(e.pointerId); } catch {}
+                    state.holdTimer = setTimeout(() => {
+                        if (dragState !== state || state.active || state.scrollMode) return;
+                        state.holdTimer = null;
+                        state.active = true;
+                        state.item.classList.add("dragging");
+                        state.prevTouchAction = state.item.style.touchAction;
+                        state.item.style.touchAction = "none";
+                    }, 300);
+                });
+                tile.addEventListener("pointermove", (e) => {
+                    if (!dragState || dragState.item !== tile || dragState.pointerId !== e.pointerId) return;
+                    const dx = e.clientX - dragState.startX;
+                    const dy = e.clientY - dragState.startY;
+                    const deltaX = e.clientX - dragState.lastX;
+                    const deltaY = e.clientY - dragState.lastY;
+                    dragState.lastX = e.clientX;
+                    dragState.lastY = e.clientY;
+                    if (!dragState.active) {
+                        if (!dragState.scrollMode && Math.hypot(dx, dy) > 6) {
+                            if (dragState.holdTimer) { clearTimeout(dragState.holdTimer); dragState.holdTimer = null; }
+                            dragState.scrollMode = true;
+                        }
+                        if (dragState.scrollMode) {
+                            window.scrollBy({ left: -deltaX, top: -deltaY, behavior: "auto" });
+                        }
+                        return;
+                    }
+                    e.preventDefault();
+                    clearDragIndicators();
+                    tile.classList.add("dragging");
+                    const target = getDropTarget(e.clientX, e.clientY, tile);
+                    dragState.dropTarget = target;
+                    if (!target) return;
+                    target.item.classList.toggle("drag-over-before", target.before);
+                    target.item.classList.toggle("drag-over-after", !target.before);
+                });
+                tile.addEventListener("pointerup", (e) => {
+                    if (!dragState || dragState.item !== tile || dragState.pointerId !== e.pointerId) return;
+                    finishDrag(true);
+                });
+                tile.addEventListener("pointercancel", (e) => {
+                    if (!dragState || dragState.item !== tile || dragState.pointerId !== e.pointerId) return;
+                    finishDrag(false);
+                });
+                tile.addEventListener("lostpointercapture", () => {
+                    if (dragState?.item === tile) finishDrag(false);
+                });
+
+                tiles.push(tile);
+                container.append(tile);
+            }
+
+            if (!expandedFavoriteFolderId) return;
+            const expandedFolder = folders.find((folder) => folder.id === expandedFavoriteFolderId);
+            const expandedTile = tiles.find((tile) => tile.dataset.folderId === expandedFavoriteFolderId);
+            if (!expandedFolder || !expandedTile) return;
+
+            const details = await createFavoriteFolderDetails(expandedFolder);
+            const rowTop = expandedTile.offsetTop;
+            let lastInRow = expandedTile;
+            for (const tile of tiles) {
+                if (Math.abs(tile.offsetTop - rowTop) < 2) {
+                    lastInRow = tile;
+                }
+            }
+            lastInRow.insertAdjacentElement("afterend", details);
+            if (prevOpenDetailsId === expandedFolder.id) {
+                details.classList.add("open");
+                details.style.maxHeight = "none";
+                details.style.opacity = "1";
+                details.style.transform = "translateY(0)";
+            } else {
+                animateFolderDetailsOpen(details);
+            }
+        }
+
+        function repositionFavoriteDetails() {
+            const container = document.getElementById("favoritesContainer");
+            if (!container) return;
+            const details = container.querySelector(".folder-details");
+            if (!details) return;
+            const folderId = details.dataset.folderId;
+            const tiles = [...container.querySelectorAll(".folder-tile")];
+            const expandedTile = tiles.find((tile) => tile.dataset.folderId === folderId);
+            if (!expandedTile) return;
+            const rowTop = expandedTile.offsetTop;
+            let lastInRow = expandedTile;
+            for (const tile of tiles) {
+                if (Math.abs(tile.offsetTop - rowTop) < 2) {
+                    lastInRow = tile;
+                }
+            }
+            if (details.previousElementSibling !== lastInRow) {
+                lastInRow.insertAdjacentElement("afterend", details);
+            }
+        }
+
+        async function renderRecentFiles() {
+            closeFileOptionsMenu();
+            const container = document.getElementById("recentContainer");
+            const files = getRecentFiles();
+            container.replaceChildren();
+            const sortSelect = document.getElementById("recentSortSelect");
+            if (sortSelect) sortSelect.value = getRecentSortMode();
+            if (!files.length) {
+                const empty = document.createElement("p");
+                empty.className = "recent-empty";
+                empty.textContent = t("homeNoRecentFiles");
+                container.append(empty);
+                return;
+            }
+
+            let sortedFiles = await sortFilePaths(files, getRecentSortMode());
+            const recentLimit = getRecentFilesLimit();
+            const isDefaultRecentLimit = recentLimit === getDefaultRecentFilesLimit();
+            if (isDefaultRecentLimit && sortedFiles.length >= 10) {
+                const isGrid = document.querySelector(".home")?.dataset.recentView === "grid";
+                if (isGrid) {
+                    const containerWidth = container.clientWidth || document.querySelector(".home")?.clientWidth || 800;
+                    const cols = Math.max(1, Math.floor((containerWidth + 12) / (140 + 12)));
+                    const fullRows = Math.floor(sortedFiles.length / cols) * cols;
+                    if (fullRows >= cols) sortedFiles = sortedFiles.slice(0, fullRows);
+                }
+            }
+            const list = document.createElement("ul");
+            list.className = "recent-list";
+            for (const filePath of sortedFiles) {
+                const item = document.createElement("li");
+                item.className = "recent-entry";
+
+                const row = document.createElement("div");
+                row.className = "recent-item";
+                row.title = filePath;
+
+                const openBtn = document.createElement("button");
+                openBtn.type = "button";
+                openBtn.className = "recent-open";
+                openBtn.addEventListener("click", () => openPath(filePath));
+
+                const preview = document.createElement("img");
+                queuePreview(preview, filePath);
+
+                const meta = document.createElement("span");
+                meta.className = "recent-meta";
+
+                const name = document.createElement("span");
+                name.className = "recent-name";
+                name.textContent = filePath.split(/[/\\]/).pop() || filePath;
+
+                const pathText = document.createElement("span");
+                pathText.className = "recent-path";
+                pathText.textContent = filePath;
+
+                meta.append(name, pathText);
+                openBtn.append(preview, meta);
+
+                const optionBtn = createFileOptionButton(() => [
+                    { icon: "\uE838", label: "Open", fn: () => openPath(filePath) },
+                    { icon: "\uE8AC", label: "Rename", fn: () => { renamePdfFile(filePath).catch((err) => console.error(err)); } },
+                    { icon: "\uE890", label: "Change preview page", fn: () => promptPreviewPage(filePath) },
+                    { icon: "\uE74D", label: "Remove from recent", danger: true, fn: () => { removeRecentFile(filePath); renderRecentFiles().catch((err) => console.error(err)); } },
+                ]);
+
+                row.append(openBtn, optionBtn);
+                item.append(row);
+                list.append(item);
+            }
+            container.append(list);
+        }
+
+        async function createEmptyPdfBytes() {
+            const PDFLib = window.PDFLib;
+            if (!PDFLib?.PDFDocument?.create) {
+                throw new Error("PDF library is unavailable.");
+            }
+            const pdfDoc = await PDFLib.PDFDocument.create();
+            pdfDoc.addPage([595.28, 841.89]);
+            return await pdfDoc.save();
+        }
+
+        async function createAndSaveEmptyPdf() {
+            const tauri = window.__TAURI__;
+            if (!tauri?.dialog?.save || !tauri?.fs?.writeFile) {
+                throw new Error("Save is unavailable.");
+            }
+            const target = await tauri.dialog.save({
+                defaultPath: "Untitled.pdf",
+                filters: [{ name: "PDF", extensions: ["pdf"] }],
+            });
+            if (!target) return null;
+            const bytes = await createEmptyPdfBytes();
+            await tauri.fs.writeFile(target, bytes);
+            return target;
+        }
+
+        async function openReader() {
+            const tauri = window.__TAURI__;
+            if (!tauri?.dialog?.open) return;
+            const selected = await tauri.dialog.open({
+                filters: [{ name: "PDF", extensions: ["pdf"] }],
+                multiple: false,
+                directory: false
+            });
+            const path = Array.isArray(selected) ? selected[0] : selected;
+            if (!path) return;
+            openPath(path);
+        }
+
+        function openSettings() {
+            if (!appSettings) {
+                appSettings = createAppSettings({
+                    getFrame: () => null,
+                });
+            }
+            colorModeController.mount();
+            buttonGlassController.mount();
+            powerSavingController.mount();
+            animationController.mount();
+            languageSettings.mount();
+            fontSizeController.mount();
+            appSettings.open();
+        }
+
+        window.__pdfToggleMultiWindow = async ({ setStatus } = {}) => {
+            setStatus?.("multiWindowNoPdf");
+        };
+        window.__pdfToggleMultiMonitor = window.__pdfToggleMultiWindow;
+
+        document.getElementById("addFolderBtn").addEventListener("click", () => {
+            const name = window.prompt(t("homeFolderNamePrompt"), t("homeNewFolder"));
+            if (name == null) return;
+            createFavoriteFolder(name);
+            renderFavorites().catch((err) => console.error(err));
+        });
+        document.getElementById("importFavoriteFolderBtn").addEventListener("click", () => {
+            importFavoriteFolder().catch((err) => console.error(err));
+        });
+        const favoritesSearchBtn = document.getElementById("favoritesSearchBtn");
+        const favoritesSearchBox = document.getElementById("favoritesSearchBox");
+        const favoritesSearchInput = document.getElementById("favoritesSearchInput");
+        const favoritesSearchIconBtn = document.getElementById("favoritesSearchIconBtn");
+        const syncFavoritesSearchIcon = () => {
+            const input = document.getElementById("favoritesSearchInput");
+            const iconBtn = document.getElementById("favoritesSearchIconBtn");
+            if (!input || !iconBtn) return;
+            const hasText = !!input.value;
+            iconBtn.textContent = hasText ? "\uE711" : "\uE721";
+            const label = hasText ? t("homeClearSearch") : t("homeSearch");
+            iconBtn.setAttribute("aria-label", label);
+            iconBtn.title = label;
+        };
+        const reduceSearchAnim = () => document.documentElement.getAttribute("data-power-saving") === "on" || document.documentElement.getAttribute("data-animations") === "off";
+        const closeFavoritesSearch = () => {
+            const finish = () => {
+                favoritesSearchInput.value = "";
+                favoritesSearchQuery = "";
+                syncFavoritesSearchIcon();
+                favoritesSearchBox.hidden = true;
+                favoritesSearchBox.classList.remove("search-closing", "search-opening");
+                favoritesSearchBtn.hidden = false;
+                renderFavorites().catch((err) => console.error(err));
+            };
+            if (favoritesSearchBox.hidden) return;
+            if (reduceSearchAnim()) { finish(); return; }
+            favoritesSearchBox.classList.add("search-closing");
+            const onEnd = (e) => {
+                if (e.propertyName !== "width") return;
+                favoritesSearchBox.removeEventListener("transitionend", onEnd);
+                finish();
+            };
+            favoritesSearchBox.addEventListener("transitionend", onEnd);
+            setTimeout(() => { favoritesSearchBox.removeEventListener("transitionend", onEnd); if (!favoritesSearchBox.hidden) finish(); }, 260);
+        };
+        favoritesSearchBtn.addEventListener("click", () => {
+            favoritesSearchBtn.hidden = true;
+            favoritesSearchBox.hidden = false;
+            favoritesSearchBox.classList.remove("search-closing");
+            syncFavoritesSearchIcon();
+            if (reduceSearchAnim()) {
+                favoritesSearchBox.classList.remove("search-opening");
+                favoritesSearchInput.focus();
+                return;
+            }
+            favoritesSearchBox.classList.add("search-opening");
+            favoritesSearchBox.getBoundingClientRect();
+            requestAnimationFrame(() => {
+                favoritesSearchBox.classList.remove("search-opening");
+                const onEnd = (e) => {
+                    if (e.propertyName !== "width") return;
+                    favoritesSearchBox.removeEventListener("transitionend", onEnd);
+                    favoritesSearchInput.focus();
+                };
+                favoritesSearchBox.addEventListener("transitionend", onEnd);
+                setTimeout(() => { favoritesSearchBox.removeEventListener("transitionend", onEnd); try { favoritesSearchInput.focus(); } catch {} }, 260);
+            });
+        });
+        favoritesSearchInput.addEventListener("input", () => {
+            favoritesSearchQuery = favoritesSearchInput.value.trim().toLowerCase();
+            syncFavoritesSearchIcon();
+            renderFavorites().catch((err) => console.error(err));
+        });
+        favoritesSearchIconBtn.addEventListener("click", () => {
+            if (favoritesSearchInput.value) {
+                favoritesSearchInput.value = "";
+                favoritesSearchQuery = "";
+                syncFavoritesSearchIcon();
+                renderFavorites().catch((err) => console.error(err));
+                favoritesSearchInput.focus();
+            } else {
+                closeFavoritesSearch();
+            }
+        });
+        favoritesSearchInput.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                e.preventDefault();
+                closeFavoritesSearch();
+            }
+        });
+        favoritesSearchInput.addEventListener("blur", (e) => {
+            if (!favoritesSearchInput.value.trim() && !favoritesSearchBox.contains(e.relatedTarget)) closeFavoritesSearch();
+        });
+        document.addEventListener("click", (e) => {
+            const btn = e.target.closest(".favorites-view-mode-btn");
+            if (!btn) return;
+            const current = document.querySelector(".home")?.dataset.favoritesView === "grid" ? "grid" : "list";
+            applyFavoritesViewMode(current === "grid" ? "list" : "grid");
+        });
+        document.getElementById("recentViewModeBtn").addEventListener("click", () => {
+            const current = document.querySelector(".home")?.dataset.recentView === "grid" ? "grid" : "list";
+            applyRecentViewMode(current === "grid" ? "list" : "grid");
+        });
+
+        const recentSortSelect = document.getElementById("recentSortSelect");
+        if (recentSortSelect) {
+            recentSortSelect.value = getRecentSortMode();
+            recentSortSelect.addEventListener("change", () => {
+                setRecentSortMode(recentSortSelect.value);
+                renderRecentFiles().catch((err) => console.error(err));
+            });
+        }
+        const clearRecentBtn = document.getElementById("clearRecentBtn");
+        const syncClearRecentLabel = () => {
+            if (!clearRecentBtn) return;
+            const label = t("recentClearAll");
+            clearRecentBtn.setAttribute("aria-label", label);
+            clearRecentBtn.setAttribute("title", label);
+        };
+        syncClearRecentLabel();
+        onLanguageChange(syncClearRecentLabel);
+        if (clearRecentBtn) {
+            clearRecentBtn.addEventListener("click", () => {
+                saveRecentFiles([]);
+                renderRecentFiles().catch((err) => console.error(err));
+            });
+        }
+
+        const syncHomeLanguage = () => {
+            const favoritesTitle = document.getElementById("favoritesTitle");
+            if (favoritesTitle) favoritesTitle.textContent = t("favoritesTitle");
+            const recentTitle = document.getElementById("recentTitle");
+            if (recentTitle) recentTitle.textContent = t("recentFilesTitle");
+
+            const openPdfBtn = document.getElementById("openPdf");
+            if (openPdfBtn) { const label = t("open"); openPdfBtn.setAttribute("aria-label", label); openPdfBtn.title = label; }
+            const createEmptyBtn = document.getElementById("createEmptyPdf");
+            if (createEmptyBtn) { const label = t("homeCreateEmptyFile"); createEmptyBtn.setAttribute("aria-label", label); createEmptyBtn.title = label; }
+
+            const searchBtn = document.getElementById("favoritesSearchBtn");
+            if (searchBtn) { const label = t("homeSearch"); searchBtn.setAttribute("aria-label", label); searchBtn.title = label; }
+            const searchInput = document.getElementById("favoritesSearchInput");
+            if (searchInput) { searchInput.placeholder = t("homeSearchFiles"); searchInput.setAttribute("aria-label", t("homeSearchFavorites")); }
+            syncFavoritesSearchIcon();
+
+            const importBtn = document.getElementById("importFavoriteFolderBtn");
+            if (importBtn) { const label = t("homeImportFolder"); importBtn.setAttribute("aria-label", label); importBtn.title = label; }
+            const addFolderBtn = document.getElementById("addFolderBtn");
+            if (addFolderBtn) { const label = t("homeNewFolder"); addFolderBtn.setAttribute("aria-label", label); addFolderBtn.title = label; }
+
+            const recentSort = document.getElementById("recentSortSelect");
+            if (recentSort) {
+                recentSort.setAttribute("aria-label", t("homeSortRecentFiles"));
+                const opts = [
+                    ["recent", "homeSortRecentlyOpened"],
+                    ["name-asc", "homeSortNameAsc"],
+                    ["name-desc", "homeSortNameDesc"],
+                    ["modified-desc", "homeSortModifiedNewest"],
+                    ["modified-asc", "homeSortModifiedOldest"],
+                    ["created-desc", "homeSortCreatedNewest"],
+                    ["created-asc", "homeSortCreatedOldest"],
+                ];
+                for (const [value, key] of opts) {
+                    const opt = recentSort.querySelector(`option[value="${value}"]`);
+                    if (opt) opt.textContent = t(key);
+                }
+            }
+
+            const folderColorPaletteEl = document.getElementById("folderColorPalette");
+            if (folderColorPaletteEl) folderColorPaletteEl.setAttribute("aria-label", t("homeFolderColor"));
+            const folderColorClose = document.getElementById("folderColorPaletteClose");
+            if (folderColorClose) { const label = t("homeClose"); folderColorClose.setAttribute("aria-label", label); folderColorClose.title = label; }
+            const folderColorColorsLabel = document.getElementById("folderColorPaletteColorsLabel");
+            if (folderColorColorsLabel) folderColorColorsLabel.textContent = t("homeFolderColorColors");
+            const folderColorHexLabel = document.getElementById("folderColorHexLabel");
+            if (folderColorHexLabel) folderColorHexLabel.textContent = t("homeFolderColorHex");
+            const folderColorApplyBtn = document.getElementById("folderColorApplyBtn");
+            if (folderColorApplyBtn) folderColorApplyBtn.textContent = t("homeFolderColorApply");
+            const folderColorCustomLabel = document.getElementById("folderColorCustomLabel");
+            if (folderColorCustomLabel) folderColorCustomLabel.textContent = t("homeFolderColorCustom");
+            const folderColorReset = document.getElementById("folderColorReset");
+            if (folderColorReset) folderColorReset.textContent = t("homeFolderColorReset");
+            if (!folderColorTargetId) {
+                const folderColorTitle = document.getElementById("folderColorPaletteTitle");
+                if (folderColorTitle) folderColorTitle.textContent = t("homeFolderColor");
+            }
+
+            const home = document.querySelector(".home");
+            const favoritesMode = home?.dataset.favoritesView === "grid" || home?.dataset.favoritesView === "list"
+                ? home.dataset.favoritesView
+                : getStoredViewMode(FAVORITES_VIEW_MODE_KEY);
+            const recentMode = home?.dataset.recentView === "grid" || home?.dataset.recentView === "list"
+                ? home.dataset.recentView
+                : getStoredViewMode(RECENT_VIEW_MODE_KEY);
+            applyFavoritesViewMode(favoritesMode);
+            applyRecentViewMode(recentMode);
+            syncClearRecentLabel();
+        };
+        syncHomeLanguage();
+        onLanguageChange(() => {
+            syncHomeLanguage();
+            renderFavorites().catch((err) => console.error(err));
+            renderRecentFiles().catch((err) => console.error(err));
+        });
+
+        const installExternalFileDrop = async () => {
+            const overlay = document.getElementById("fileDropOverlay");
+            const overlayText = document.getElementById("fileDropOverlayText");
+            const syncDropOverlayText = () => {
+                if (overlayText) overlayText.textContent = t("dropPdfToOpen");
+            };
+            syncDropOverlayText();
+            onLanguageChange(syncDropOverlayText);
+            const showOverlay = () => { overlay?.classList.add("is-visible"); };
+            const hideOverlay = () => { overlay?.classList.remove("is-visible"); };
+            window.addEventListener("blur", hideOverlay);
+            const isPdfPath = (p) => typeof p === "string" && /\.pdf$/i.test(p.trim());
+            const handlePaths = (paths) => {
+                const pdf = Array.isArray(paths) ? paths.find(isPdfPath) : null;
+                if (pdf) openPath(pdf).catch((err) => console.error(err));
+            };
+            try {
+                const currentWebview = window.__TAURI__?.webview?.getCurrentWebview?.();
+                if (currentWebview?.onDragDropEvent) {
+                    await currentWebview.onDragDropEvent((event) => {
+                        const payload = event?.payload;
+                        if (payload?.type === "over" || payload?.type === "enter") showOverlay();
+                        else if (payload?.type === "drop") { hideOverlay(); handlePaths(payload.paths); }
+                        else if (payload?.type === "leave" || payload?.type === "cancel") hideOverlay();
+                    });
+                    return;
+                }
+            } catch (error) {
+                console.warn("Tauri drag-drop unavailable, falling back to HTML5 drop", error);
+            }
+            let dragDepth = 0;
+            const hasFiles = (e) => Array.from(e.dataTransfer?.types || []).includes("Files");
+            document.addEventListener("dragenter", (e) => {
+                if (!hasFiles(e)) return;
+                e.preventDefault();
+                dragDepth += 1;
+                showOverlay();
+            });
+            document.addEventListener("dragover", (e) => {
+                if (!hasFiles(e)) return;
+                e.preventDefault();
+                showOverlay();
+            });
+            document.addEventListener("dragleave", (e) => {
+                if (!hasFiles(e)) return;
+                e.preventDefault();
+                dragDepth = Math.max(0, dragDepth - 1);
+                if (dragDepth === 0) hideOverlay();
+            });
+            document.addEventListener("drop", (e) => {
+                if (!hasFiles(e)) { hideOverlay(); return; }
+                e.preventDefault();
+                dragDepth = 0;
+                hideOverlay();
+                const files = Array.from(e.dataTransfer?.files || []);
+                const pdf = files.map((f) => f.path || f.name).find(isPdfPath);
+                if (pdf) openPath(pdf).catch((err) => console.error(err));
+            });
+            document.addEventListener("dragend", () => { dragDepth = 0; hideOverlay(); });
+        };
+        installExternalFileDrop().catch((err) => console.error(err));
+
+        document.getElementById("openPdf").addEventListener("click", () => {
+            openReader().catch((err) => console.error(err));
+        });
+        document.getElementById("createEmptyPdf").addEventListener("click", () => {
+            (async () => {
+                try {
+                    const path = await createAndSaveEmptyPdf();
+                    if (!path) return;
+                    addRecentFile(path);
+                    openPath(path);
+                } catch (err) {
+                    console.error(err);
+                    window.alert(String(err?.message || err || t("homeCreateEmptyPdfFailed")));
+                }
+            })();
+        });
+        const openTutorialBtn = document.getElementById("openTutorial");
+        const tutorialDialog = document.getElementById("tutorialDialog");
+        const tutorialDialogClose = document.getElementById("tutorialDialogClose");
+        const syncOpenTutorialLabel = () => {
+            if (!openTutorialBtn) return;
+            const label = t("tutorial");
+            openTutorialBtn.setAttribute("aria-label", label);
+            openTutorialBtn.setAttribute("title", label);
+            const title = document.getElementById("tutorialDialogTitle");
+            if (title) title.textContent = t("tutorialDialogTitle");
+            if (tutorialDialogClose) {
+                const closeLabel = t("homeClose");
+                tutorialDialogClose.setAttribute("aria-label", closeLabel);
+                tutorialDialogClose.title = closeLabel;
+            }
+            const openBtn = document.getElementById("tutorialOpenFileBtn");
+            if (openBtn) openBtn.textContent = t("tutorialOpenFile");
+            const msg = document.getElementById("tutorialDialogMessage");
+            if (msg) msg.textContent = t("tutorialComingSoon");
+            const creatorHeading = document.getElementById("tutorialCreatorHeading");
+            if (creatorHeading) creatorHeading.textContent = t("tutorialCreatorHeading");
+            const creatorNameLabel = document.getElementById("tutorialCreatorNameLabel");
+            if (creatorNameLabel) creatorNameLabel.textContent = t("tutorialCreatorNameLabel");
+            const creatorGithubLabel = document.getElementById("tutorialCreatorGithubLabel");
+            if (creatorGithubLabel) creatorGithubLabel.textContent = t("tutorialCreatorGithubLabel");
+            const creatorVersionLabel = document.getElementById("tutorialCreatorVersionLabel");
+            if (creatorVersionLabel) creatorVersionLabel.textContent = t("tutorialCreatorVersionLabel");
+        };
+        const closeTutorialDialog = () => { if (tutorialDialog) tutorialDialog.hidden = true; };
+        const openTutorialDialog = () => { if (tutorialDialog) tutorialDialog.hidden = false; };
+        syncOpenTutorialLabel();
+        onLanguageChange(syncOpenTutorialLabel);
+        openTutorialBtn?.addEventListener("click", openTutorialDialog);
+        tutorialDialogClose?.addEventListener("click", closeTutorialDialog);
+        tutorialDialog?.addEventListener("click", (e) => { if (e.target === tutorialDialog) closeTutorialDialog(); });
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && tutorialDialog && !tutorialDialog.hidden) closeTutorialDialog();
+        });
+        const tutorialCreatorGithub = document.getElementById("tutorialCreatorGithub");
+        tutorialCreatorGithub?.addEventListener("click", async (e) => {
+            const url = tutorialCreatorGithub.href;
+            const shellOpen = window.__TAURI__?.shell?.open;
+            const openerOpen = window.__TAURI__?.opener?.openUrl || window.__TAURI__?.opener?.open;
+            const openExternal = typeof shellOpen === "function" ? shellOpen : (typeof openerOpen === "function" ? openerOpen : null);
+            if (openExternal) {
+                e.preventDefault();
+                try { await openExternal(url); } catch (err) { console.error(err); }
+            }
+        });
+
+        const openSettingsBtn = document.getElementById("openSettings");
+        const syncOpenSettingsLabel = () => {
+            if (!openSettingsBtn) return;
+            const label = t("settings");
+            openSettingsBtn.setAttribute("aria-label", label);
+            openSettingsBtn.setAttribute("title", label);
+        };
+        syncOpenSettingsLabel();
+        onLanguageChange(syncOpenSettingsLabel);
+        openSettingsBtn.addEventListener("click", openSettings);
+
+        async function pruneMissingRecentFiles() {
+            const files = getRecentFiles();
+            if (!files.length) return false;
+            const existsFn = window.__TAURI__?.fs?.exists;
+            if (typeof existsFn !== "function") return false;
+            const checks = await Promise.all(files.map(async (path) => {
+                try {
+                    return await existsFn(path);
+                } catch {
+                    return null;
+                }
+            }));
+            const kept = files.filter((_, index) => checks[index] !== false);
+            if (kept.length === files.length) return false;
+            saveRecentFiles(kept);
+            return true;
+        }
+
+        async function initHomePage() {
+            applyFavoritesViewMode(getStoredViewMode(FAVORITES_VIEW_MODE_KEY));
+            applyRecentViewMode(getStoredViewMode(RECENT_VIEW_MODE_KEY));
+            try {
+                await pruneMissingRecentFiles();
+            } catch (err) {
+                console.error(err);
+            }
+            renderFavorites().catch((err) => console.error(err));
+            renderRecentFiles().catch((err) => console.error(err));
+        }
+
+        window.addEventListener("resize", repositionFavoriteDetails);
+        let lastHomeWidth = window.innerWidth;
+        let homeResizeTimer = 0;
+        window.addEventListener("resize", () => {
+            const w = window.innerWidth;
+            if (w === lastHomeWidth) return;
+            lastHomeWidth = w;
+            window.clearTimeout(homeResizeTimer);
+            homeResizeTimer = window.setTimeout(() => {
+                renderRecentFiles().catch((err) => console.error(err));
+                renderFavorites().catch((err) => console.error(err));
+            }, 150);
+        });
+        new MutationObserver(() => {
+            renderFavorites().catch((err) => console.error(err));
+            renderRecentFiles().catch((err) => console.error(err));
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-power-saving"] });
+        const homeTopBar = document.getElementById("homeTopBar");
+        const homeTopTitle = homeTopBar?.querySelector(".home-top-title");
+        const homeTopActions = homeTopBar?.querySelector(".home-top-actions");
+        const flipEls = [homeTopTitle, homeTopActions].filter(Boolean);
+        const flipBar = (nextCompact) => {
+            if (!homeTopBar) return;
+            const prev = homeTopBar.dataset.compact === "true";
+            if (prev === nextCompact) return;
+            const reduceMotion = document.documentElement.getAttribute("data-power-saving") === "on"
+                || document.documentElement.getAttribute("data-animations") === "off";
+            if (reduceMotion) {
+                homeTopBar.dataset.compact = String(nextCompact);
+                for (const el of flipEls) {
+                    el.style.removeProperty("transition");
+                    el.style.removeProperty("transform");
+                }
+                return;
+            }
+            const first = new Map(flipEls.map((el) => [el, el.getBoundingClientRect()]));
+            homeTopBar.dataset.compact = String(nextCompact);
+            for (const el of flipEls) {
+                const last = el.getBoundingClientRect();
+                const f = first.get(el);
+                const dx = (f?.left || 0) - last.left;
+                const dy = (f?.top || 0) - last.top;
+                if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
+                el.style.setProperty("transition", "none", "important");
+                el.style.transform = `translate(${dx}px, ${dy}px)`;
+                void el.offsetHeight;
+                requestAnimationFrame(() => {
+                    el.style.setProperty("transition", "transform 220ms ease", "important");
+                    el.style.transform = "";
+                    const clear = () => {
+                        el.style.removeProperty("transition");
+                        el.style.removeProperty("transform");
+                    };
+                    const onEnd = (e) => {
+                        if (e.propertyName !== "transform") return;
+                        el.removeEventListener("transitionend", onEnd);
+                        clear();
+                    };
+                    el.addEventListener("transitionend", onEnd);
+                    setTimeout(() => { el.removeEventListener("transitionend", onEnd); clear(); }, 260);
+                });
+            }
+        };
+        const syncHomeTopBar = () => {
+            if (!homeTopBar) return;
+            const compact = (window.scrollY || document.documentElement.scrollTop || 0) > 8;
+            flipBar(compact);
+        };
+        window.addEventListener("scroll", syncHomeTopBar, { passive: true });
+        syncHomeTopBar();
+
+        initHomePage().catch((err) => console.error(err));
+    </script>
+    <div id="folderColorPalette" hidden role="dialog" aria-label="Folder color">
+        <div class="palette-heading">
+            <span id="folderColorPaletteTitle">Folder color</span>
+            <button id="folderColorPaletteClose" type="button" aria-label="Close">&times;</button>
+        </div>
+        <div class="palette-section-title" id="folderColorPaletteColorsLabel">Colors</div>
+        <div id="folderColorSwatches"></div>
+        <form id="folderColorForm" novalidate>
+            <label id="folderColorHexLabel" for="folderColorHex">Hex</label>
+            <div class="palette-custom">
+                <input id="folderColorHex" type="text" value="#4a90d9" maxlength="7" spellcheck="false" autocomplete="off" />
+                <button id="folderColorApplyBtn" type="submit">Apply</button>
+            </div>
+        </form>
+        <div class="palette-picker-row">
+            <label id="folderColorCustomLabel" for="folderColorPicker">Custom</label>
+            <input id="folderColorPicker" type="color" value="#4a90d9" />
+        </div>
+        <button id="folderColorReset" type="button">Reset color</button>
+    </div>
+    <div id="tutorialDialog" hidden role="dialog" aria-modal="true" aria-labelledby="tutorialDialogTitle">
+        <div class="home-modal-card">
+            <div class="home-modal-head">
+                <h2 id="tutorialDialogTitle">Tutorial</h2>
+                <button id="tutorialDialogClose" type="button" aria-label="Close">&times;</button>
+            </div>
+            <div class="home-modal-body">
+                <p id="tutorialDialogMessage">敬請期待</p>
+                <button id="tutorialOpenFileBtn" type="button" class="action secondary" disabled>Open tutorial file</button>
+                <div class="tutorial-creator" style="margin-top:8px; padding-top:12px; border-top:1px solid var(--app-ui-border,#dbe6f5); width:100%;">
+                    <p id="tutorialCreatorHeading" style="margin:0 0 6px; font-weight:600;">Creator information</p>
+                    <p style="margin:0;"><span id="tutorialCreatorNameLabel">Name</span>: Lei_Ho0u0</p>
+                    <p style="margin:0;"><span id="tutorialCreatorGithubLabel">GitHub</span>: <a id="tutorialCreatorGithub" href="https://github.com/LeiHo0u0" target="_blank" rel="noreferrer">https://github.com/LeiHo0u0</a></p>
+                    <p style="margin:0;"><span id="tutorialCreatorVersionLabel">Version</span>: v0.2.0</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

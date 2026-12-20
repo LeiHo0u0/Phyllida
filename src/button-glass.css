@@ -1,0 +1,234 @@
+/* External CSS for outer app and PDF iframe; does not style PDF page pixels. */
+html[data-ui-glass] {
+  --glass-solid: #f7f9fc;
+  --glass-surface: rgba(247,249,252,.58);
+  --glass-fg: #182330;
+  --glass-edge: rgba(255,255,255,.65);
+  --glass-highlight: rgba(255,255,255,.45);
+}
+html[data-ui-glass][data-app-theme="dark"] {
+  --glass-solid: #283240;
+  --glass-surface: rgba(35,45,60,.62);
+  --glass-fg: #e9eef6;
+  --glass-edge: rgba(207,222,245,.26);
+  --glass-highlight: rgba(255,255,255,.12);
+}
+html[data-ui-glass="on"] {
+  --glass-button-bg: var(--glass-surface);
+  --glass-filter: blur(12px) saturate(140%);
+  --glass-selected: rgba(255,200,60,.65);
+  --glass-danger: rgba(235,100,100,.65);
+  --glass-primary: rgba(43,108,176,.72);
+}
+html[data-ui-glass="off"] {
+  --glass-button-bg: var(--glass-solid);
+  --glass-filter: none;
+  --glass-selected: rgb(255,200,60);
+  --glass-danger: rgb(235,100,100);
+  --glass-primary: rgb(43,108,176);
+}
+/* Including IDs in :is keeps this override above the existing theme-button rules. */
+html[data-ui-glass] :is(#fab,#layoutedit,#pageinfo,button):not(.palette-swatch):not([role="switch"]):not(.mode-switch):not(.annotationLayer button):not(.settingsTextButton) {
+  background: var(--glass-button-bg) !important;
+  color: var(--glass-fg) !important;
+  border-color: var(--glass-edge) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 2px 8px rgba(0,0,0,.18);
+}
+html[data-ui-glass] button:not(.annotationLayer button):not(.settingsTextButton) {
+  -webkit-backdrop-filter: var(--glass-filter) !important;
+  backdrop-filter: var(--glass-filter) !important;
+}
+html[data-ui-glass="on"] :is(#fab,#layoutedit,#pageinfo,button):not(.palette-swatch):not([role="switch"]):not(.mode-switch):not(.annotationLayer button):not(.settingsTextButton) {
+  background-image: linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.02)) !important;
+}
+html[data-ui-glass="off"] :is(#fab,#layoutedit,#pageinfo,button):not(.palette-swatch):not([role="switch"]):not(.mode-switch):not(.annotationLayer button):not(.settingsTextButton) {
+  background-image: none !important;
+}
+html[data-ui-glass] button:is(.active,.open,.toggled,#pageinfo.on):not(.mode-switch):not([role="switch"]):not(.palette-swatch) {
+  --glass-button-bg: var(--glass-selected);
+  --glass-fg: #352700;
+}
+html[data-ui-glass] button:is(.danger,.exit):not([role="switch"]) {
+  --glass-button-bg: var(--glass-danger);
+  --glass-fg: #3b0909;
+}
+html[data-ui-glass] #pdfAppSettings button.settingsDone {
+  --glass-button-bg: var(--glass-primary);
+  --glass-fg: white;
+}
+/* Preserve mode-switch hues and make Off genuinely opaque. */
+html[data-ui-glass="on"] #zoomtools .mode-switch[data-mode-state="0"] { --mode-bg:rgba(155,205,255,.62);--mode-hover:rgba(180,220,255,.78); }
+html[data-ui-glass="on"] #zoomtools .mode-switch[data-mode-state="1"] { --mode-bg:rgba(150,225,180,.62);--mode-hover:rgba(180,240,200,.78); }
+html[data-ui-glass="on"] #zoomtools .mode-switch[data-mode-state="2"] { --mode-bg:rgba(255,205,135,.64);--mode-hover:rgba(255,225,170,.80); }
+html[data-ui-glass="on"] #zoomtools .mode-switch[data-mode-state="3"] { --mode-bg:rgba(210,180,245,.64);--mode-hover:rgba(230,205,255,.80); }
+html[data-ui-glass="off"] #zoomtools .mode-switch[data-mode-state="0"] { --mode-bg:rgb(155,205,255);--mode-hover:rgb(180,220,255); }
+html[data-ui-glass="off"] #zoomtools .mode-switch[data-mode-state="1"] { --mode-bg:rgb(150,225,180);--mode-hover:rgb(180,240,200); }
+html[data-ui-glass="off"] #zoomtools .mode-switch[data-mode-state="2"] { --mode-bg:rgb(255,205,135);--mode-hover:rgb(255,225,170); }
+html[data-ui-glass="off"] #zoomtools .mode-switch[data-mode-state="3"] { --mode-bg:rgb(210,180,245);--mode-hover:rgb(230,205,255); }
+/* Dedicated switch tracks: keep On/Off meaning and don't tint the thumb. */
+html[data-ui-glass] #pdfAppSettings button:is(#pdfColorModeSwitch,#pdfGlassEffectSwitch,#pdfPowerSavingSwitch),
+html[data-ui-glass] #pdfAppSettings input#settingsSidebarDocked {
+  background: var(--glass-button-bg) !important;
+  -webkit-backdrop-filter: var(--glass-filter) !important;
+  backdrop-filter: var(--glass-filter) !important;
+}
+html[data-ui-glass] #pdfAppSettings button:is(#pdfColorModeSwitch,#pdfGlassEffectSwitch,#pdfPowerSavingSwitch)[aria-checked="true"],
+html[data-ui-glass] #pdfAppSettings input#settingsSidebarDocked:checked {
+  background: var(--glass-primary) !important;
+}
+#pdfGlassEffectSection { margin-top:14px; }
+#pdfGlassEffectSection .glassEffectRow { display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:30px; }
+#pdfAppSettings button#pdfGlassEffectSwitch {
+  position:relative;display:inline-block;box-sizing:border-box;flex:0 0 48px;
+  width:48px;height:26px;padding:0;margin:0;border:0;border-radius:999px;
+  background:#8996a7;cursor:pointer;touch-action:none;
+}
+#pdfAppSettings #pdfGlassEffectSwitch .glassEffectThumb {
+  position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;
+  background:white;box-shadow:0 1px 3px rgba(0,0,0,.25);
+  transform:translateX(var(--glass-thumb-x,0px));transition:transform 150ms ease;pointer-events:none;
+}
+#pdfAppSettings #pdfGlassEffectSwitch[aria-checked="true"] .glassEffectThumb { transform:translateX(var(--glass-thumb-x,22px)); }
+#pdfAppSettings #pdfGlassEffectSwitch:focus-visible { outline:2px solid #6ba8f0;outline-offset:3px; }
+#pdfAppSettings button:is(#pdfColorModeSwitch,#pdfGlassEffectSwitch,#pdfPowerSavingSwitch,#pdfAnimationSwitch):disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+#pdfPowerSavingSection, #pdfAnimationSection { margin-top:14px; }
+#pdfPowerSavingSection .powerSavingRow, #pdfAnimationSection .powerSavingRow { display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:30px; }
+#pdfPowerSavingSection .powerSavingHeadingRow h3,
+#pdfAnimationSection .powerSavingHeadingRow h3,
+#pdfColorModeSection .colorModeRow h3,
+#pdfGlassEffectSection .glassEffectRow h3 { margin:0; }
+#pdfAppSettings button#pdfPowerSavingSwitch,
+#pdfAppSettings button#pdfAnimationSwitch {
+  position:relative;display:inline-block;box-sizing:border-box;flex:0 0 48px;
+  width:48px;height:26px;padding:0;margin:0;border:0;border-radius:999px;
+  background:#8996a7;cursor:pointer;touch-action:none;
+}
+#pdfAppSettings #pdfPowerSavingSwitch .powerSavingThumb,
+#pdfAppSettings #pdfAnimationSwitch .powerSavingThumb {
+  position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;
+  background:white;box-shadow:0 1px 3px rgba(0,0,0,.25);
+  transform:translateX(var(--power-thumb-x,0px));transition:transform 150ms ease;pointer-events:none;
+}
+#pdfAppSettings #pdfPowerSavingSwitch[aria-checked="true"] .powerSavingThumb,
+#pdfAppSettings #pdfAnimationSwitch[aria-checked="true"] .powerSavingThumb { transform:translateX(var(--power-thumb-x,22px)); }
+#pdfAppSettings #pdfPowerSavingSwitch:focus-visible,
+#pdfAppSettings #pdfAnimationSwitch:focus-visible { outline:2px solid #6ba8f0;outline-offset:3px; }
+#pdfAppSettings button#pdfPowerSavingSwitch[aria-checked="true"],
+#pdfAppSettings button#pdfAnimationSwitch[aria-checked="true"] { background:#2b6cb0; }
+html[data-app-theme="dark"] #pdfAppSettings button#pdfPowerSavingSwitch:not([aria-checked="true"]),
+html[data-app-theme="dark"] #pdfAppSettings button#pdfAnimationSwitch:not([aria-checked="true"]) { background:#4b5563; }
+html[data-ui-glass] #pdfAppSettings button#pdfPowerSavingSwitch:not([aria-checked="true"]),
+html[data-ui-glass] #pdfAppSettings button#pdfAnimationSwitch:not([aria-checked="true"]) {
+  background:var(--glass-button-bg,#8996a7) !important;
+  -webkit-backdrop-filter:var(--glass-filter,none) !important;
+  backdrop-filter:var(--glass-filter,none) !important;
+}
+html[data-ui-glass] #pdfAppSettings button#pdfPowerSavingSwitch[aria-checked="true"],
+html[data-ui-glass] #pdfAppSettings button#pdfAnimationSwitch[aria-checked="true"] { background:var(--glass-primary,#2b6cb0) !important; }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  html[data-ui-glass="on"] { --glass-button-bg:var(--glass-solid); }
+}
+@media(prefers-reduced-motion:reduce) {
+  #pdfAppSettings #pdfGlassEffectSwitch .glassEffectThumb,
+  #pdfAppSettings #pdfPowerSavingSwitch .powerSavingThumb,
+  #pdfAppSettings #pdfAnimationSwitch .powerSavingThumb { transition:none; }
+}
+@media print {
+  #pdfGlassEffectSection,
+  #pdfPowerSavingSection,
+  #pdfAnimationSection { display:none !important; }
+}
+
+/* Frosted-glass popups: reuse the highlight note frost data (30% alpha, blur 8px, saturate 135%). */
+html[data-ui-glass="on"][data-app-theme="light"] {
+  --popup-glass-rgb: 247, 249, 252;
+  --popup-glass-alpha: .30;
+  --popup-glass-filter: blur(8px) saturate(135%) brightness(1);
+}
+html[data-ui-glass="on"][data-app-theme="dark"] {
+  --popup-glass-rgb: 37, 44, 55;
+  --popup-glass-alpha: .30;
+  --popup-glass-filter: blur(8px) saturate(135%) brightness(.55);
+}
+html[data-ui-glass="on"][data-app-theme] :is(
+  #hint,
+  #modehint,
+  #panel,
+  #brushpalette,
+  #pagejump,
+  #findbar,
+  #tool-property-panel,
+  #pdfAppSettings,
+  #pdfObjectModeStatus,
+  #pdfExistingObjectPanel,
+  #pdfImageContextMenu,
+  #pdfInkPropertyPopover,
+  #pdfHighlightPropertyPopover,
+  #pdfTextPropertyPopover
+) {
+  background: rgba(var(--popup-glass-rgb), var(--popup-glass-alpha)) !important;
+  background-image: none !important;
+  border-color: var(--glass-edge) !important;
+  color: var(--glass-fg) !important;
+  -webkit-backdrop-filter: var(--popup-glass-filter) !important;
+  backdrop-filter: var(--popup-glass-filter) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 4px 18px rgba(0,0,0,.22) !important;
+}
+html[data-ui-glass="on"][data-app-theme] :is(
+  #pdfAppSettings section,
+  #pdfAppSettings input:not([role="switch"]),
+  #pdfExistingObjectPanel button,
+  #pdfTextPropertyPopover textarea,
+  #pagejump input,
+  #findbar input,
+  #brushpalette input
+) {
+  background: transparent !important;
+  background-image: none !important;
+  color: inherit !important;
+  border-color: var(--glass-edge) !important;
+}
+
+html[data-ui-glass="on"][data-app-theme] #pdfAppSettings select {
+  background: rgba(var(--popup-glass-rgb), .5) !important;
+  background-image: none !important;
+  color: inherit !important;
+  border-color: var(--glass-edge) !important;
+}
+
+html[data-ui-glass="on"][data-app-theme] #thumbnailsView .thumbnail > .thumbnailImageContainer::after {
+  background: rgba(var(--popup-glass-rgb), .55) !important;
+  color: var(--glass-fg) !important;
+  border-color: var(--glass-edge) !important;
+  -webkit-backdrop-filter: var(--glass-filter) !important;
+  backdrop-filter: var(--glass-filter) !important;
+}
+html[data-ui-glass="on"][data-app-theme] #thumbnailsView .thumbnail:has([aria-current="page"]):not(.isDragging) > .thumbnailImageContainer::after {
+  background: var(--glass-primary) !important;
+  color: #fff !important;
+  border-color: var(--glass-edge) !important;
+  -webkit-backdrop-filter: var(--glass-filter) !important;
+  backdrop-filter: var(--glass-filter) !important;
+}
+
+html[data-ui-glass="on"][data-app-theme] #hint {
+  background: rgba(var(--popup-glass-rgb), .72) !important;
+  color: var(--glass-fg) !important;
+  border-color: var(--glass-edge) !important;
+  -webkit-backdrop-filter: var(--glass-filter) !important;
+  backdrop-filter: var(--glass-filter) !important;
+}
+html[data-ui-glass="on"][data-app-theme] #pageinfo {
+  -webkit-backdrop-filter: var(--glass-filter) !important;
+  backdrop-filter: var(--glass-filter) !important;
+}
+html[data-ui-glass="on"][data-app-theme] #pageinfo:hover {
+  background: var(--glass-selected) !important;
+}
+html[data-ui-glass="on"][data-app-theme] #pageinfo.on {
+  background: var(--glass-selected) !important;
+  color: #352700 !important;
+}

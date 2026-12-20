@@ -1,0 +1,26 @@
+/* Chronological ordering: preserves the existing image and Ink stack. */
+#viewer .annotationEditorLayer .customOrderedDrawing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  transform-origin: 0 0;
+  z-index: var(--image-stack-order, 0) !important;
+  pointer-events: none !important;
+}
+#viewer .annotationEditorLayer .customOrderedDrawing,
+#viewer .annotationEditorLayer .customOrderedDrawing * {
+  pointer-events: none !important;
+}
+#viewer .annotationEditorLayer .stampEditor[data-image-stack-order] {
+  z-index: var(--image-stack-order, 0) !important;
+}
+
+/* Display-only fallback for fully opaque highlights inside reordered wrappers.
+   Does not change editor.opacity, SVG fill-opacity, or PDF annotation data.
+   Existing highlights whose fill-opacity is below 1 are not faded again. */
+#viewer .annotationEditorLayer .customOrderedDrawing > svg.highlight:is([fill-opacity="1"], [fill-opacity="1.0"], :not([fill-opacity])) {
+  opacity: 0.35 !important;
+}

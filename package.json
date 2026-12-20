@@ -1,0 +1,19 @@
+{
+  "name": "offline-pdf",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Offline PDF reader and editor built with Tauri 2, vendored PDF.js, and vanilla JavaScript",
+  "license": "UNLICENSED",
+  "scripts": {
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  },
+  "dependencies": {
+    "@tauri-apps/plugin-dialog": "^2.8.4",
+    "@tauri-apps/plugin-fs": "^2.7.1"
+  }
+}
+

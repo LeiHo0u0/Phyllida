@@ -1,0 +1,141 @@
+/* Loaded as an EXTERNAL stylesheet in both the outer app and PDF iframe. */
+html[data-app-theme="light"] {
+  color-scheme: light;
+  --app-ui-bg: #e9eef5;
+  --app-ui-panel: #f7f9fc;
+  --app-ui-field: #fff;
+  --app-ui-text: #182330;
+  --app-ui-muted: #5d6c7e;
+  --app-ui-border: #cbd5e1;
+  --app-ui-hover: #dfeaf7;
+  --app-ui-button: rgba(247,249,252,.94);
+}
+html[data-app-theme="dark"] {
+  color-scheme: dark;
+  --app-ui-bg: #181c23;
+  --app-ui-panel: #252c37;
+  --app-ui-field: #171d26;
+  --app-ui-text: #e9eef6;
+  --app-ui-muted: #b4c0d1;
+  --app-ui-border: #4b586b;
+  --app-ui-hover: #34465e;
+  --app-ui-button: rgba(38,47,61,.96);
+}
+html[data-app-theme] {
+  --main-color: var(--app-ui-text);
+  --field-color: var(--app-ui-text);
+  --field-bg-color: var(--app-ui-field);
+}
+html[data-app-theme] body,
+html[data-app-theme] #viewerContainer { background: var(--app-ui-bg) !important; }
+html[data-app-theme] :is(#panel,#brushpalette,#pagejump,#pdfAppSettings,#customHighlightNote,#tool-property-panel,#folderColorPalette) {
+  background: var(--app-ui-panel) !important;
+  color: var(--app-ui-text) !important;
+  border-color: var(--app-ui-border) !important;
+}
+html[data-app-theme] :is(#sidebarContainer,#viewsManager) {
+  background: var(--app-ui-panel) !important;
+  color: var(--app-ui-text) !important;
+  border-color: var(--app-ui-border) !important;
+}
+html[data-app-theme] #panel :is(.row,.ptitle) { color: var(--app-ui-text) !important; }
+html[data-app-theme] #panel .ptitle { background: var(--app-ui-field) !important; }
+html[data-app-theme] #panel .row:hover { background: var(--app-ui-hover) !important; }
+html[data-app-theme] :is(.node,#fab,#layoutedit,.dock-main):not(.active):not(.open),
+html[data-app-theme] .tbtn:not(.active):not(.mode-switch) {
+  background: var(--app-ui-button) !important;
+  color: var(--app-ui-text) !important;
+  border-color: var(--app-ui-border) !important;
+}
+html[data-app-theme] #pageinfo:not(.on),
+html[data-app-theme] #zoomval {
+  background: var(--app-ui-panel) !important;
+  color: var(--app-ui-text) !important;
+  border-color: var(--app-ui-border) !important;
+}
+html[data-app-theme] :is(#findbar,#hint) { background: var(--app-ui-panel) !important; color: var(--app-ui-text) !important; }
+html[data-app-theme] :is(#findinput,#palettehex,#pagejumpinput,#folderColorHex,#folderColorPicker),
+html[data-app-theme] #customHighlightNote textarea,
+html[data-app-theme] #pdfAppSettings select {
+  background: var(--app-ui-field) !important;
+  color: var(--app-ui-text) !important;
+  border-color: var(--app-ui-border) !important;
+}
+html[data-app-theme] #pdfAppSettings select option {
+  background: var(--app-ui-panel);
+  color: var(--app-ui-text);
+}
+html[data-app-theme] #pdfAppSettings section {
+  background: var(--app-ui-field) !important;
+  color: var(--app-ui-text) !important;
+  border-color: var(--app-ui-border) !important;
+  margin-top: 14px;
+}
+html[data-app-theme] #pdfAppSettings :is(.settingsIntro,.settingsHelp,.settingsStatus),
+html[data-app-theme] #customHighlightNote .noteStatus { color: var(--app-ui-muted) !important; }
+html[data-app-theme] :is(#paletteclose,#paletteeyedropper,#paletteeyedropper:hover,#folderColorPaletteClose,#folderColorReset) {
+  color: var(--app-ui-text) !important;
+  background: var(--app-ui-hover) !important;
+}
+html[data-app-theme] #pdfAppSettings .settingsClose { color: var(--app-ui-text) !important; }
+html[data-app-theme] #pdfAppSettings .settingsClose:hover { background: var(--app-ui-hover) !important; }
+/* Deliberately no canvas/SVG/PDF-page inversion and no color-swatch overrides. */
+#pdfColorModeSection .colorModeRow { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:30px; }
+#pdfAppSettings button#pdfColorModeSwitch {
+  position:relative;
+  display:inline-block;
+  box-sizing:border-box;
+  flex:0 0 48px;
+  width:48px;
+  height:26px;
+  padding:0;
+  margin:0;
+  border:0;
+  border-radius:999px;
+  background:#8996a7;
+  cursor:pointer;
+  touch-action:none;
+  transition:background-color 150ms ease;
+}
+#pdfAppSettings button#pdfColorModeSwitch[aria-checked="true"] { background:#2b6cb0; }
+#pdfAppSettings #pdfColorModeSwitch .colorModeThumb {
+  position:absolute;
+  width:20px;
+  height:20px;
+  top:3px;
+  left:3px;
+  border-radius:50%;
+  background:white;
+  box-shadow:0 1px 3px rgba(0,0,0,.25);
+  transform:translateX(var(--theme-thumb-x,0px));
+  transition:transform 150ms ease;
+  pointer-events:none;
+}
+#pdfAppSettings #pdfColorModeSwitch[aria-checked="true"] .colorModeThumb { transform:translateX(var(--theme-thumb-x,22px)); }
+#pdfAppSettings #pdfColorModeSwitch:focus-visible { outline:2px solid #6ba8f0; outline-offset:3px; }
+@media(prefers-reduced-motion:reduce) {
+  #pdfAppSettings #pdfColorModeSwitch,
+  #pdfAppSettings #pdfColorModeSwitch .colorModeThumb { transition:none; }
+}
+@media print { #pdfColorModeSection { display:none !important; } }
+
+html[data-app-theme] #tool-property-panel .tool-property-note,
+html[data-app-theme] #brushpalette :is(.palette-section-title,#paletterecentempty) { color:var(--app-ui-muted) !important; }
+html[data-app-theme] #tool-property-panel :is(.tool-property-close,output) {
+  color:var(--app-ui-text) !important;
+  background:var(--app-ui-hover) !important;
+}
+
+html[data-app-theme] #findcount {
+  color: var(--app-ui-text) !important;
+}
+
+html[data-app-theme="light"] #findinput.nomatch {
+  background: #ffd6d6 !important;
+  color: #5b1111 !important;
+}
+
+html[data-app-theme="dark"] #findinput.nomatch {
+  background: #5a2830 !important;
+  color: #ffe3e3 !important;
+}

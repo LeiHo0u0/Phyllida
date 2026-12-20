@@ -1,0 +1,85 @@
+﻿html[data-ui-font-size="small"] { --app-ui-font-scale: 0.875; }
+html[data-ui-font-size="normal"], html:not([data-ui-font-size]) { --app-ui-font-scale: 1; }
+html[data-ui-font-size="large"] { --app-ui-font-scale: 1.125; }
+html[data-ui-font-size="xlarge"] { --app-ui-font-scale: 1.25; }
+
+html[data-ui-font-size] body {
+  font-size: calc(16px * var(--app-ui-font-scale, 1));
+}
+
+/* Home page */
+html[data-ui-font-size] .home h1 { font-size: calc(28px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] .home .action { font-size: calc(16px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] .home .recent h2,
+html[data-ui-font-size] .home .favorites h2 { font-size: calc(22px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] .home .favorites-toolbar button,
+html[data-ui-font-size] .home .folder-actions button,
+html[data-ui-font-size] .home .folder-file-remove,
+html[data-ui-font-size] .home .sort-select { font-size: calc(13px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] .home .recent-item,
+html[data-ui-font-size] .home .folder-file,
+html[data-ui-font-size] .home .folder-name { font-size: calc(14px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] .home .recent-path,
+html[data-ui-font-size] .home .folder-file-meta,
+html[data-ui-font-size] .home .folder-meta { font-size: calc(12px * var(--app-ui-font-scale, 1)); }
+
+/* Viewer shell UI */
+html[data-ui-font-size] #panel { font-size: calc(14px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] #panel .row { font-size: calc(14px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] #panel .ptitle { font-size: calc(12px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] #hint { font-size: calc(13px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] #pageinfo { font-size: calc(14px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] #zoomval { font-size: calc(13px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] #findinput { font-size: calc(14px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] #findcount { font-size: calc(12px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] #brushcontrol label,
+html[data-ui-font-size] #brushvalue { font-size: calc(13px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] #brushpalette { font-size: calc(13px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] #edittools,
+html[data-ui-font-size] #zoomtools { --tool-label: calc(13px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] .draghandle { font-size: calc(13px * var(--app-ui-font-scale, 1)); }
+
+/* Settings dialog */
+html[data-ui-font-size] #pdfAppSettings { font-size: calc(14px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] #pdfAppSettings h2 { font-size: calc(21px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] #pdfAppSettings h3 { font-size: calc(15px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] #pdfAppSettings .settingsHelp,
+html[data-ui-font-size] #pdfAppSettings .settingsStatus { font-size: calc(12px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] #pdfAppSettings .settingsClose { font-size: calc(25px * var(--app-ui-font-scale, 1)); }
+html[data-ui-font-size] #pdfAppSettings button,
+html[data-ui-font-size] #pdfAppSettings input,
+html[data-ui-font-size] #pdfAppSettings select { font-size: inherit; }
+
+/* Font size setting control */
+#pdfAppSettings .fontSizeRow {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#pdfAppSettings .fontSizeLabelWrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#pdfAppSettings .fontSizeValue {
+  color: #4f6177;
+  font-weight: 600;
+}
+#pdfAppSettings #pdfFontSizeSlider {
+  width: 100%;
+  margin: 0;
+  accent-color: #2b6cb0;
+}
+#pdfAppSettings .fontSizeMarks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  font-size: 0.9em;
+  color: #647184;
+}
+#pdfAppSettings .fontSizeMarks span {
+  text-align: center;
+}
+#pdfAppSettings .fontSizeMarks span:first-child { text-align: left; }
+#pdfAppSettings .fontSizeMarks span:last-child { text-align: right; }

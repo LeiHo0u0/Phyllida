@@ -1,0 +1,20 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "my-local/qwen3-8b",
+  "providers": {
+    "my-local": {
+      "name": "Local OpenAI-compatible provider",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:1234/v1",
+        "apiKey": "YOUR_API_KEY"
+      },
+      "models": {
+        "qwen3-8b": {
+          "name": "Example Model",
+          "modelID": "qwen3-8b"
+        }
+      }
+    }
+  }
+}

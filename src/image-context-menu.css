@@ -1,0 +1,42 @@
+#pdfImageContextMenu {
+  position: fixed;
+  z-index: 2147483647;
+  min-width: 170px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 5px;
+  border: 1px solid var(--app-ui-border, #cbd5e1);
+  border-radius: 8px;
+  background: var(--app-ui-panel, #f7f9fc);
+  color: var(--app-ui-text, #182330);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .25);
+  font: 14px/1.4 sans-serif;
+}
+#pdfImageContextMenu[hidden] { display: none !important; }
+#pdfImageContextMenu button {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent !important;
+  color: inherit !important;
+  box-shadow: none !important;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+#pdfImageContextMenu button:not(:disabled):hover,
+#pdfImageContextMenu button:focus-visible {
+  background: var(--app-ui-hover, #dfeaf7) !important;
+  outline: 2px solid #2b6cb0;
+  outline-offset: -2px;
+}
+#pdfImageContextMenu button:disabled { opacity: .4; cursor: default; }
+#pdfImageContextMenu .imageMenuDelete {
+  margin-top: 5px;
+  border-top: 1px solid var(--app-ui-border, #cbd5e1);
+}
+@media print { #pdfImageContextMenu { display: none !important; } }

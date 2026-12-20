@@ -1,0 +1,46 @@
+# Local/editor
+.vs/
+.vscode/
+.idea/
+.DS_Store
+
+# Build artifacts and caches
+node_modules/
+dist/
+dist-ssr/
+_zipcheck/
+**/src-tauri/target/
+**/src-tauri/gen/
+
+# Archives and local bundles
+*.zip
+*.7z
+*.rar
+
+# Local backups and scratch
+backup/
+
+# Local tool/runtime config (keep sanitized examples in repo)
+opencode.jsonc
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Local files
+*.local
+npm
+
+# Editor/Visual Studio files
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+release-staging/
+release-materials/doc-audit-backups/
