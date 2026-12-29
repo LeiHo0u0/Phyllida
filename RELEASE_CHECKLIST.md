@@ -27,7 +27,7 @@ Based on existing investigation/change records and files in this workspace (not 
 
 - **Pending/current verification actions (record evidence when performed):**
   - [x] Select the exact v0.2.0 release candidate artifact(s): **NSIS only** (Phyllida_0.2.0_x64-setup.exe). MSI build exists locally but is not included in this release. Filename/size/SHA-256/build time recorded above (user-provided output, 2026-12-29).
-  - [ ] Complete a successful release build for the intended v0.2.0 release candidate and record build evidence for that exact artifact (do not treat older outputs as proof).
+  - [X] Complete a successful release build for the intended v0.2.0 release candidate and record build evidence for that exact artifact (do not treat older outputs as proof).
   - [ ] Run offline installer test for the selected v0.2.0 candidate and record tester, date/time, artifact identity, and pass/fail scope.
   - [ ] Verify core flows against the exact packaged build: open/view/navigate/search/print PDF, relevant editing workflows, save/reopen, undo/redo where applicable, settings/sidebar/layout, all UI languages (`yue-Hant`/`zh-Hant`/`en`), keyboard/dialog behavior, and offline third-party license/notice readability.
   - [ ] Verify v0.2.0-specific changes against the exact packaged build: Home page (open/create/favorites/recent/tutorial), multi-window sync/save-conflict/return-home behavior, quick-flip + multi-window scroll mode, main/subwindow titles, creator GitHub button (default browser open), and startup without default demo PDF flash.
