@@ -26,7 +26,7 @@ Based on existing investigation/change records and files in this workspace (not 
   - **Artifact-to-commit linkage:** as of 2026-12-29, `git status` showed only `README.md` and `RELEASE_CHECKLIST.md` modified (docs); no uncommitted changes were observed in `src/`, `src-tauri/`, `package.json`, or `package-lock.json` relative to `6b3eee5d23eecaeb7f9d66abd967112a34a83b65`. The build-time working tree was not independently recorded, so linkage is **probable but not fully proven**. If exact correspondence is required, rebuild from a clean git state at the intended release commit and re-record hashes.
 
 - **Pending/current verification actions (record evidence when performed):**
-  - [ ] Select the exact v0.2.0 release candidate artifact(s) (NSIS/MSI/both) and record filename(s), size(s), SHA-256, build time, and source path.
+  - [x] Select the exact v0.2.0 release candidate artifact(s): **NSIS only** (Phyllida_0.2.0_x64-setup.exe). MSI build exists locally but is not included in this release. Filename/size/SHA-256/build time recorded above (user-provided output, 2026-12-29).
   - [ ] Complete a successful release build for the intended v0.2.0 release candidate and record build evidence for that exact artifact (do not treat older outputs as proof).
   - [ ] Run offline installer test for the selected v0.2.0 candidate and record tester, date/time, artifact identity, and pass/fail scope.
   - [ ] Verify core flows against the exact packaged build: open/view/navigate/search/print PDF, relevant editing workflows, save/reopen, undo/redo where applicable, settings/sidebar/layout, all UI languages (`yue-Hant`/`zh-Hant`/`en`), keyboard/dialog behavior, and offline third-party license/notice readability.
@@ -37,7 +37,7 @@ Based on existing investigation/change records and files in this workspace (not 
 
 ## C. GitHub publication and post-publication checks (v0.2.0, pending)
 
-- [ ] Stage the selected v0.2.0 installer artifact(s) locally for release-candidate preparation (do not overwrite unrelated historical staging folders).
+- [ ] Stage the selected v0.2.0 NSIS installer locally for release-candidate preparation (do not overwrite unrelated historical staging folders).
 - [ ] Stage Liberation source archive, source information/documentation, `TERMS_OF_USE.md`, and checksums together locally with the staged v0.2.0 release assets.
 - [ ] Generate and verify `SHA256SUMS.txt` for staged v0.2.0 assets locally (cover all published release assets; verify against final staged files).
 - [ ] Prepare release notes describing included materials, known limitations, v0.1.0->v0.2.0 changes, and relevant provenance/source-availability information.

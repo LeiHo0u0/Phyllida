@@ -16,23 +16,24 @@ Phyllida is an offline PDF reader and editor for Windows desktops. It is built w
 
 ## Download
 
-Get the installer from the [v0.2.0 release](https://github.com/LeiHo0u0/Phyllida/releases/tag/v0.2.0):
+**v0.2.0 release assets are not published yet.** When the GitHub release is published, download them from the [Releases page](https://github.com/LeiHo0u0/Phyllida/releases) (or the [v0.2.0 release tag](https://github.com/LeiHo0u0/Phyllida/releases/tag/v0.2.0)).
 
-- [Windows installer (NSIS, x64)](https://github.com/LeiHo0u0/Phyllida/releases/download/v0.2.0/Phyllida_0.2.0_x64-setup.exe)
-- [Windows installer (MSI, x64)](https://github.com/LeiHo0u0/Phyllida/releases/download/v0.2.0/Phyllida_0.2.0_x64_en-US.msi)
-- [SHA256SUMS.txt](https://github.com/LeiHo0u0/Phyllida/releases/download/v0.2.0/SHA256SUMS.txt)
+Planned release assets:
 
-All versions are listed on the [Releases page](https://github.com/LeiHo0u0/Phyllida/releases). See [CHANGELOG.md](CHANGELOG.md) for what changed.
+- Windows installer (NSIS, x64): `Phyllida_0.2.0_x64-setup.exe`
+- `SHA256SUMS.txt`
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 Source materials for bundled fonts (see [Third-party materials](#third-party-materials)):
 
-- [Liberation font source archive](https://github.com/LeiHo0u0/Phyllida/releases/download/v0.2.0/fonts-liberation_1.07.4.orig.tar.gz)
-- [Third-party source information](https://github.com/LeiHo0u0/Phyllida/releases/download/v0.2.0/THIRD_PARTY_SOURCES.md)
-- [Usage terms](https://github.com/LeiHo0u0/Phyllida/releases/download/v0.2.0/TERMS_OF_USE.md)
+- Liberation font source archive: `fonts-liberation_1.07.4.orig.tar.gz`
+- Third-party source information: `THIRD_PARTY_SOURCES.md`
+- Usage terms: `TERMS_OF_USE.md`
 
 ## Installation
 
-1. Download the NSIS (`-setup.exe`) or MSI installer.
+1. Download the NSIS (`-setup.exe`) installer from the Releases page.
 2. Optional: verify it against `SHA256SUMS.txt`.
 3. Run the installer and follow the prompts.
 
