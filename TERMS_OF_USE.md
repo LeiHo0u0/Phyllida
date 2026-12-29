@@ -1,4 +1,4 @@
-# Offline PDF Reader — App Usage Terms
+# Phyllida — App Usage Terms
 
 Copyright © 2026 Lei_Ho0w0.  
 All rights reserved except as expressly granted in these terms.

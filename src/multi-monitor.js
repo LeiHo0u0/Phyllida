@@ -6,6 +6,7 @@ const CLOSE_EVENT = "multiwindow:close";
 const OPEN_EVENT = "multiwindow:open";
 const OPEN_FILE_REQUEST_EVENT = "multiwindow:open-file-request";
 const LEAVE_HOME_EVENT = "multiwindow:leave-home";
+const DOC_SAVED_EVENT = "multiwindow:document-saved";
 
 function getTauri() {
   return globalThis.__TAURI__ || null;
@@ -42,6 +43,7 @@ export function installMultiWindow({
   applyUiState,
   onLeaveHomeRequested,
   onOpenFileRequested,
+  onRemoteDocumentSaved,
 }) {
   if (globalThis.__pdfMultiWindowInstalled) return globalThis.__pdfMultiWindowInstalled;
 
@@ -185,7 +187,8 @@ export function installMultiWindow({
         const api = getWebviewWindowApi();
         const existing = await api?.WebviewWindow?.getByLabel?.(secondaryLabel);
         const baseName = String(path).split(/[\\/]/).pop() || "";
-        if (existing?.setTitle) await existing.setTitle(baseName ? `${baseName} - Offline PDF Reader (Window)` : "Offline PDF Reader (Window)");
+          const suffix = t("secondaryWindowSuffix");
+          if (existing?.setTitle) await existing.setTitle(baseName ? `${baseName} - Phyllida (${suffix})` : `Phyllida (${suffix})`);
       } catch {}
       return true;
     } catch (err) {
@@ -248,6 +251,29 @@ export function installMultiWindow({
       return;
     }
     if (el) el.hidden = true;
+  }
+
+  function handleSecondaryLastPageRequest() {
+    if (!isSecondary) return false;
+    const viewer = getViewer?.();
+    const pagesCount = viewer?.pagesCount || 0;
+    if (!viewer || pagesCount <= 1 || pagesCount % 2 !== 1) return false;
+    if (viewer.currentPageNumber !== pagesCount) return false;
+    const previousSecondaryPage = pagesCount - 1;
+    setSecondaryBlank(true);
+    syncing = true;
+    try {
+      viewer.currentPageNumber = previousSecondaryPage;
+    } finally {
+      setTimeout(() => { syncing = false; }, 0);
+    }
+    const payload = {
+      from: currentLabel(),
+      page: pagesCount,
+      pagesCount,
+    };
+    emitTo("main", PAGE_EVENT, payload).catch(() => {});
+    return true;
   }
 
   function applyMainPageToSecondary(payload) {
@@ -347,10 +373,48 @@ export function installMultiWindow({
 
   async function requestLeaveHomeFromMain() {
     if (!isSecondary) return false;
+    const api = getWebviewWindowApi();
+    const labels = [];
     try {
-      await emitTo("main", LEAVE_HOME_EVENT, { from: currentLabel() });
+      const stored = String(globalThis.localStorage?.getItem?.("pdfMultiWindowPrimaryLabel.v1") || "");
+      if (stored && stored !== currentLabel()) labels.push(stored);
+    } catch {}
+    if (!labels.includes("main")) labels.push("main");
+    for (const label of labels) {
+      try {
+        const win = await api?.WebviewWindow?.getByLabel?.(label);
+        if (!win) continue;
+        try {
+          if (typeof win.isVisible === "function") await win.isVisible();
+          else if (typeof win.title === "function") await win.title();
+        } catch {
+          continue;
+        }
+        try {
+          if (typeof win.url === "function") {
+            const url = String(await win.url() || "");
+            if (url && !url.includes("index.html")) continue;
+          }
+        } catch {}
+        await emitTo(label, LEAVE_HOME_EVENT, { from: currentLabel() });
+        return true;
+      } catch {
+        // try next label
+      }
+    }
+    return false;
+  }
+
+  async function notifyDocumentSaved(path) {
+    if (!isUiSyncActive()) return false;
+    const target = isSecondary ? "main" : secondaryLabel;
+    const docPath = typeof path === "string" && path ? path : getCurrentPath?.();
+    if (!target || !docPath) return false;
+    try {
+      await emitTo(target, DOC_SAVED_EVENT, { from: currentLabel(), path: docPath, at: Date.now() });
       return true;
-    } catch {
+    } catch (err) {
+      console.warn("[multiwindow] notifyDocumentSaved failed", err);
       return false;
     }
   }
@@ -403,8 +467,9 @@ export function installMultiWindow({
     const current = windowApi?.getCurrentWindow?.();
     const currentPath = getCurrentPath?.() || "";
     const baseName = currentPath ? (currentPath.split(/[\\/]/).pop() || "") : "";
+    const suffix = t("secondaryWindowSuffix");
     const options = {
-      title: baseName ? `${baseName} - Offline PDF Reader (Window)` : "Offline PDF Reader (Window)",
+      title: baseName ? `${baseName} - Phyllida (${suffix})` : `Phyllida (${suffix})`,
       focus: true,
       visible: true,
       width: 1200,
@@ -498,6 +563,7 @@ export function installMultiWindow({
       throw err;
     }
     secondaryLabel = label;
+    try { globalThis.localStorage?.setItem?.("pdfMultiWindowPrimaryLabel.v1", String(currentLabel() || "")); } catch {}
 
     try {
       if (typeof secondary.once === "function") {
@@ -541,6 +607,13 @@ export function installMultiWindow({
       unlistenFns.push(await listen(UI_EVENT, (event) => {
         applyRemoteUiState(event?.payload || {}).catch(() => {});
       }));
+      unlistenFns.push(await listen(DOC_SAVED_EVENT, (event) => {
+        const payload = event?.payload || {};
+        if (payload.from === currentLabel()) return;
+        const path = typeof payload.path === "string" ? payload.path : "";
+        if (!path) return;
+        try { onRemoteDocumentSaved?.(path, payload); } catch (error) { console.error(error); }
+      }));
       unlistenFns.push(await listen(CLOSE_EVENT, async () => {
         try { await getWindowApi()?.getCurrentWindow?.().close(); } catch {}
       }));
@@ -575,6 +648,14 @@ export function installMultiWindow({
         if (payload.from === currentLabel()) return;
         if (payload.from !== SECONDARY_LABEL) return;
         applyRemoteUiState(payload).catch(() => {});
+      }));
+      unlistenFns.push(await listen(DOC_SAVED_EVENT, (event) => {
+        const payload = event?.payload || {};
+        if (payload.from === currentLabel()) return;
+        if (payload.from !== SECONDARY_LABEL) return;
+        const path = typeof payload.path === "string" ? payload.path : "";
+        if (!path) return;
+        try { onRemoteDocumentSaved?.(path, payload); } catch (error) { console.error(error); }
       }));
       unlistenFns.push(await listen(REQUEST_EVENT, () => {
         sendStateToSecondary().catch(() => {});
@@ -619,6 +700,7 @@ export function installMultiWindow({
 
       onBus("pagechanging", () => {
         if (syncing) return;
+        if (isSecondary && handleSecondaryLastPageRequest()) return;
         if (isSecondary && secondaryBlank) return;
         enforcePairBounds();
         if (isSecondary) sendStateToMain().catch(() => {});
@@ -626,6 +708,7 @@ export function installMultiWindow({
       });
       onBus("pagesinit", () => {
         if (syncing) return;
+        if (isSecondary && handleSecondaryLastPageRequest()) return;
         enforcePairBounds();
         if (isSecondary) {
           sendStateToMain().catch(() => {});
@@ -640,6 +723,7 @@ export function installMultiWindow({
         if (syncing) return;
         setTimeout(() => {
           if (syncing) return;
+          if (isSecondary && handleSecondaryLastPageRequest()) return;
           enforcePairBounds();
           if (isSecondary) {
             sendStateToMain().catch(() => {});
@@ -671,6 +755,7 @@ export function installMultiWindow({
     requestOpenFileOnMain,
     closeSecondaryWindow,
     requestLeaveHomeFromMain,
+    notifyDocumentSaved,
     broadcastUiState,
     sendUiState,
     isUiSyncing: () => uiSyncing > 0,

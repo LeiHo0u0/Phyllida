@@ -172,6 +172,8 @@ let canUndo = null, canRedo = null;   // null means unknown (treated as enabled)
 let dirty = false;
 let layoutDirty = false;
 let savedEditState = null;
+let remoteDocumentReloadInFlight = false;
+let remoteSaveConflict = false;
 let spreadMode = 0;
 
 const toolSettings = {
@@ -342,6 +344,9 @@ const safe = (fn) => async (...a) => {
 
 const VIEWER_FILE_STATE_KEY = "pdfViewerFileState.v1";
 const VIEWER_LAYOUT_PREF_KEY = "pdfViewerLayoutPref.v1";
+function getMultiWindowEnabled() {
+  try { return localStorage.getItem("pdfMultiWindowEnabled.v1") === "true"; } catch { return false; }
+}
 function loadViewerLayoutPref() {
   try {
     const raw = localStorage.getItem(VIEWER_LAYOUT_PREF_KEY);
@@ -359,6 +364,7 @@ function saveViewerLayoutPref() {
       spreadMode: Number(viewer?.spreadMode) || 0,
       scrollMode: Number.isFinite(scrollMode) ? scrollMode : 0,
       cursorTool: Number(cursorTool) === 1 ? 1 : 0,
+      zooming: !!zooming,
     };
     localStorage.setItem(VIEWER_LAYOUT_PREF_KEY, JSON.stringify(pref));
   } catch {}
@@ -384,6 +390,7 @@ function saveViewerFileState(path) {
       scrollMode: Number.isFinite(scrollMode) ? scrollMode : 0,
       rotation: Number(viewer?.pagesRotation) || 0,
       cursorTool: Number(cursorTool) === 1 ? 1 : 0,
+      zooming: !!zooming,
     };
     const raw = localStorage.getItem(VIEWER_FILE_STATE_KEY);
     const map = raw ? JSON.parse(raw) : {};
@@ -402,9 +409,20 @@ function scheduleSaveViewerFileState(delay = 150) {
     saveViewerFileState(currentPath);
   }, delay);
 }
+function flushViewerFileStateSave() {
+  if (!currentPath) return;
+  if (saveViewerFileStateTimer) {
+    clearTimeout(saveViewerFileStateTimer);
+    saveViewerFileStateTimer = null;
+  }
+  saveViewerLayoutPref();
+  saveViewerFileState(currentPath);
+}
+window.addEventListener("pagehide", flushViewerFileStateSave);
 
 async function openPdfFromPath(path) {
   if (!path) return;
+  flushViewerFileStateSave();
   if (highlightNotes?.close() === false) return;
   stopEraser();
   const bytes = await readFile(path);
@@ -413,8 +431,8 @@ async function openPdfFromPath(path) {
   const a = app();
   const bus = a.eventBus;
 
-  const onPagesInit = () => {
-    bus.off("pagesinit", onPagesInit);
+  let pagesInitDone = false;
+  const applyPagesInit = () => {
     const saved = loadViewerFileState(path);
     const mwPref = localStorage.getItem("pdfMultiWindowEnabled.v1") === "true";
 
@@ -485,10 +503,21 @@ async function openPdfFromPath(path) {
         }
       }
 
+      const viewToolsState = saved && typeof saved.zooming === "boolean"
+        ? saved
+        : loadViewerLayoutPref();
+      if (viewToolsState && typeof viewToolsState.zooming === "boolean") {
+        zooming = viewToolsState.zooming;
+        if (zooming) dockPriority = "zoom";
+      }
+
       if (mwPref && pv()) {
         pv().spreadMode = 0;
-        // keep per-file/default multiwindow fit-height behavior if no saved state
-        if (!saved) { pv().currentScaleValue = "page-height"; fitMode = 1; }
+        // keep per-file/default multiwindow scroll behavior if no saved state
+        if (!saved) {
+          bus.dispatch("switchscrollmode", { source: a, mode: 3 });
+          scrollMode = 3;
+        }
       }
       {
         let qfOn = quickFlipEnabled;
@@ -503,24 +532,42 @@ async function openPdfFromPath(path) {
     }
 
     renderTools();
+    applyQuickFlip();
+  };
+
+  const onPagesInit = () => {
+    bus.off("pagesinit", onPagesInit);
+    pagesInitDone = true;
   };
 
   bus.on("pagesinit", onPagesInit);
 
   try {
     await a.open({ data: bytes });
-  } finally {
+  } catch (error) {
     bus.off("pagesinit", onPagesInit);
+    throw error;
   }
 
-  // 等 PDF.js 完成初始檢視還原後，預設收起左側頁面導覽。
+  // Wait for pagesinit and PDF.js's own initial view before applying saved view state.
   const deadline = performance.now() + 10000;
-  while (app().isInitialViewSet === false) {
-    if (performance.now() > deadline) {
-      throw new Error(t("openTimeout"));
+  try {
+    while (!pagesInitDone && performance.now() <= deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
     }
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    if (!pagesInitDone) throw new Error(t("openTimeout"));
+
+    while (app().isInitialViewSet === false) {
+      if (performance.now() > deadline) {
+        throw new Error(t("openTimeout"));
+      }
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+  } finally {
+    if (!pagesInitDone) bus.off("pagesinit", onPagesInit);
   }
+
+  applyPagesInit();
 
   await ensureSidebarClosed();
   resetLayoutHistory();
@@ -538,13 +585,14 @@ async function openPdfFromPath(path) {
   isDefaultDoc = false;
   dirty = false;
   layoutDirty = false;
+  remoteSaveConflict = false;
   canUndo = null;
   canRedo = null;
   addRecentFile(path);
   try {
-    const baseName = String(path).split(/[\\/]/).pop() || "Offline PDF Reader";
-    const suffix = win?.label === "secondary-viewer" ? " (Window)" : "";
-    await win?.setTitle?.(`${baseName} - Offline PDF Reader${suffix}`);
+    const baseName = String(path).split(/[\\/]/).pop() || "Phyllida";
+    const suffix = win?.label === "secondary-viewer" ? ` (${t("secondaryWindowSuffix")})` : "";
+    await win?.setTitle?.(`${baseName} - Phyllida${suffix}`);
   } catch {}
   if (!new URLSearchParams(location.search).get("secondary")) {
     try {
@@ -557,7 +605,10 @@ async function openPdfFromPath(path) {
           const viewer = pv();
           if (viewer && viewer.spreadMode !== 0) viewer.spreadMode = 0;
           const saved = loadViewerFileState(path);
-          if (viewer && !saved) { viewer.currentScaleValue = "page-height"; fitMode = 1; }
+          if (viewer && !saved) {
+          app().eventBus.dispatch("switchscrollmode", { source: app(), mode: 3 });
+          scrollMode = 3;
+        }
           let qfOn = quickFlipEnabled;
           try { qfOn = qfOn || localStorage.getItem("pdfQuickFlip.v1") === "true"; } catch {}
           if (qfOn) {
@@ -682,6 +733,12 @@ async function savePdf(asNew) {
     dirty = false;
     layoutDirty = false;
     savedEditState = { canUndo: canUndo === true, canRedo: canRedo === true };
+    remoteSaveConflict = false;
+    try {
+      await globalThis.__pdfMultiWindowInstalled?.notifyDocumentSaved?.(target);
+    } catch (err) {
+      console.warn("[multiwindow] notifyDocumentSaved failed", err);
+    }
     showHint(t("pdfSaved", { path: target }), 2500, null, "center");
     savedOk = true;
   } finally {
@@ -2479,9 +2536,10 @@ async function leaveToHome() {
         const requested = await globalThis.__pdfMultiWindowInstalled?.requestLeaveHomeFromMain?.();
         if (requested) return;
       } catch {}
-      // Fallback: leave this window if main could not be reached.
+      // Main window is already closed/unreachable: return this subwindow to home page.
       try { if (isFs) { await win.setFullscreen(false); isFs = false; } } catch {}
       suppressPdfjsBeforeUnloadPrompt();
+      try { await win?.setTitle?.("Phyllida"); } catch {}
       window.location.href = "home.html";
       return;
     }
@@ -2523,6 +2581,7 @@ async function leaveToHome() {
     try { await globalThis.__pdfMultiWindowInstalled?.closeSecondaryWindow?.(); } catch {}
     try { if (isFs) { await win.setFullscreen(false); isFs = false; } } catch {}
     suppressPdfjsBeforeUnloadPrompt();
+    try { await win?.setTitle?.("Phyllida"); } catch {}
     window.location.href = "home.html";
   };
 
@@ -2784,6 +2843,11 @@ async function renderFileQuickSwitch(panel) {
         } else {
           await openPdfFromPath(filePath);
         }
+        try {
+          const baseName = String(filePath).split(/[\\/]/).pop() || "Phyllida";
+          const suffix = win?.label === "secondary-viewer" ? ` (${t("secondaryWindowSuffix")})` : "";
+          await win?.setTitle?.(`${baseName} - Phyllida${suffix}`);
+        } catch {}
       }
       panel.dataset.category = "";
       renderPanel();
@@ -2819,6 +2883,7 @@ const CATS = [
         layout();
         applyQuickFlip();
         scheduleMultiWindowUiState(0);
+        scheduleSaveViewerFileState();
       }
     },
     isOn: () => zooming,
@@ -4990,6 +5055,7 @@ function closeViewTools() {
   layout();
   applyQuickFlip();
   scheduleMultiWindowUiState(0);
+  scheduleSaveViewerFileState();
   if (wasOpen) triggerAutoSaveOnToolsClosed();
 }
 
@@ -5158,6 +5224,9 @@ function layout() {
 
 
 function isAutoSaveEnabled() {
+  try {
+    if (localStorage.getItem("pdfMultiWindowEnabled.v1") === "true") return true;
+  } catch {}
   if (globalThis.__pdfMultiWindowInstalled?.isActive?.()) return true;
   try {
     return localStorage.getItem("pdfAutoSave.v1") === "true";
@@ -5168,7 +5237,11 @@ let autoSaveInFlight = false;
 async function triggerAutoSaveOnToolsClosed() {
   if (!isAutoSaveEnabled()) return;
   if (!hasUnsavedEdits()) return;
-  if (autoSaveInFlight || savingPdf) return;
+  if (remoteSaveConflict) {
+    showHint(t("remoteDocumentConflict"), 3500, null, "center");
+    return;
+  }
+  if (autoSaveInFlight || savingPdf || remoteDocumentReloadInFlight) return;
   autoSaveInFlight = true;
   try {
     await savePdf(false);
@@ -6117,6 +6190,7 @@ orderedLayoutTools.forEach((t, k) => {
       keepLayoutUi = false;
       refreshLayoutHistoryButtons();
       arrangeDocks();
+      void triggerAutoSaveOnToolsClosed();
     }
   });
 
@@ -6692,9 +6766,15 @@ function applyQuickFlip() {
     const multiWindowActive = !!(mm && (mm.isSecondary || mm.isActive?.()));
     const spreadActive = viewer.spreadMode === 1 || viewer.spreadMode === 2;
     const step = (multiWindowActive || spreadActive) ? 2 : 1;
+    // If an odd-length document's last page is temporarily displayed in the secondary window,
+    // step back to the preceding paired secondary page instead of skipping a pair.
+    const lastAloneSecondary = !!(mm?.isSecondary && multiWindowActive && pagesCount > 1 &&
+      pagesCount % 2 === 1 && viewer.currentPageNumber === pagesCount);
 
     if (x < rect.width / 2) {
-      const target = Math.max(1, viewer.currentPageNumber - step);
+      const target = lastAloneSecondary
+        ? pagesCount - 1
+        : Math.max(1, viewer.currentPageNumber - step);
       if (target !== viewer.currentPageNumber) viewer.currentPageNumber = target;
     } else {
       const target = Math.min(pagesCount, viewer.currentPageNumber + step);
@@ -7080,6 +7160,7 @@ async function initFrame() {
       dockPriority = "zoom";
       layout();
       applyQuickFlip();
+      scheduleSaveViewerFileState();
     } else {
       closeViewTools();
     }
@@ -7155,9 +7236,7 @@ async function initFrame() {
       try { await setFs(state.fullscreen); } catch (error) { console.error(error); }
     }
 
-    if (typeof state.zooming === "boolean" && state.zooming !== !!zooming) {
-      try { setViewToolsOpen(state.zooming); } catch (error) { console.error(error); }
-    }
+
 
     if (app()?.pdfDocument) {
       const viewer = pv?.();
@@ -7170,10 +7249,19 @@ async function initFrame() {
       }
 
       if (typeof state.scrollMode === "number" && state.scrollMode !== scrollMode) {
-        try {
-          app().eventBus.dispatch("switchscrollmode", { source: app(), mode: state.scrollMode });
-          scrollMode = state.scrollMode;
-        } catch (error) { console.error(error); }
+        const mmActive = !!(globalThis.__pdfMultiWindowInstalled?.isActive?.() || globalThis.__pdfMultiWindowInstalled?.isSecondary);
+        let qfOn = quickFlipEnabled;
+        try { qfOn = qfOn || localStorage.getItem("pdfQuickFlip.v1") === "true"; } catch {}
+        if (mmActive && qfOn) {
+          if (scrollMode !== 3) {
+            try { app().eventBus.dispatch("switchscrollmode", { source: app(), mode: 3 }); scrollMode = 3; } catch (error) { console.error(error); }
+          }
+        } else {
+          try {
+            app().eventBus.dispatch("switchscrollmode", { source: app(), mode: state.scrollMode });
+            scrollMode = state.scrollMode;
+          } catch (error) { console.error(error); }
+        }
       }
 
       if (typeof state.spreadMode === "number" && state.spreadMode !== spreadMode && viewer) {
@@ -7272,10 +7360,52 @@ async function initFrame() {
   onBus("pagechanging", () => { requestAnimationFrame(() => { syncMultiWindowLastPageAlign(); syncFitHeightAlign(); }); refreshPage(); });
   onBus("scalechanged", () => { requestAnimationFrame(() => { syncMultiWindowLastPageAlign(); syncFitHeightAlign(); }); scheduleSaveViewerFileState(); renderTools(); });
   onBus("rotationchanging", () => { scheduleBroadcastUiState(50); scheduleSaveViewerFileState(); renderTools(); });
-  onBus("scrollmodechanged", (e) => { scrollMode = e.mode; layout(); scheduleBroadcastUiState(0); scheduleSaveViewerFileState(); renderTools(); });
+  onBus("scrollmodechanged", (e) => {
+    let nextMode = e?.mode;
+    const mmActive = !!(globalThis.__pdfMultiWindowInstalled?.isActive?.() || globalThis.__pdfMultiWindowInstalled?.isSecondary);
+    let qfOn = quickFlipEnabled;
+    try { qfOn = qfOn || localStorage.getItem("pdfQuickFlip.v1") === "true"; } catch {}
+    if (mmActive && qfOn && nextMode !== 3) {
+      try { app().eventBus.dispatch("switchscrollmode", { source: app(), mode: 3 }); } catch {}
+      nextMode = 3;
+    }
+    scrollMode = nextMode;
+    layout();
+    scheduleBroadcastUiState(0);
+    scheduleSaveViewerFileState();
+    renderTools();
+  });
   onBus("cursortoolchanged", (e) => { cursorTool = e.tool; layout(); scheduleBroadcastUiState(0); });
   onBus("pagesinit", () => { refreshPage(); requestAnimationFrame(() => { applySpreadEdgeAlignment(); syncMultiWindowLastPageAlign(); syncFitHeightAlign(); }); });
   onBus("documentloaded", refreshPage);
+
+    const handleRemoteDocumentSaved = async (path) => {
+    if (!path || !currentPath) return;
+    if (fileQuickSwitchNormalizePath(path) !== fileQuickSwitchNormalizePath(currentPath)) return;
+    if (savingPdf || busy || remoteDocumentReloadInFlight) return;
+    if (hasUnsavedEdits()) {
+      remoteSaveConflict = true;
+      showHint(t("remoteDocumentConflict"), 4500, null, "center");
+      return;
+    }
+    remoteDocumentReloadInFlight = true;
+    try {
+      const bytes = await readFile(path);
+      const targetPage = Math.max(1, Number(pv()?.currentPageNumber) || 1);
+      await reloadPdf(new Uint8Array(bytes), targetPage);
+      dirty = false;
+      layoutDirty = false;
+      savedEditState = null;
+      remoteSaveConflict = false;
+      resetLayoutHistory();
+      showHint(t("remoteDocumentReloaded"), 1800, null, "center");
+    } catch (err) {
+      console.error("Remote document reload failed", err);
+      showHint(t("genericError", { error: String(err?.message || err) }), 4000);
+    } finally {
+      remoteDocumentReloadInFlight = false;
+    }
+  };
 
   const multiWindow = installMultiWindow({
     getApp: app,
@@ -7295,6 +7425,9 @@ async function initFrame() {
         console.error(err);
       });
     },
+    onRemoteDocumentSaved: (path) => {
+      handleRemoteDocumentSaved(path).catch((err) => console.error(err));
+    },
   });
   const baseSetMmEnabled = globalThis.__pdfSetMultiWindowEnabled || globalThis.__pdfSetMultiMonitorEnabled;
   globalThis.__pdfSetMultiWindowEnabled = globalThis.__pdfSetMultiMonitorEnabled = (enabled) => {
@@ -7303,7 +7436,6 @@ async function initFrame() {
       if (enabled) {
         const viewer = pv();
         if (viewer && viewer.spreadMode !== 0) viewer.spreadMode = 0;
-        if (viewer) { viewer.currentScaleValue = "page-height"; fitMode = 1; }
       }
     } finally { renderTools(); }
   };
@@ -7339,6 +7471,7 @@ async function initFrame() {
     dirty = false;
     layoutDirty = false;
     savedEditState = null;
+    remoteSaveConflict = false;
     canUndo = null;
     canRedo = null;
     renderTools();

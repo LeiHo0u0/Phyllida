@@ -1,9 +1,9 @@
 {
-  "name": "offline-pdf",
+  "name": "phyllida",
   "private": true,
   "version": "0.2.0",
   "type": "module",
-  "description": "Offline PDF reader and editor built with Tauri 2, vendored PDF.js, and vanilla JavaScript",
+  "description": "Phyllida offline PDF reader and editor built with Tauri 2, vendored PDF.js, and vanilla JavaScript",
   "license": "UNLICENSED",
   "scripts": {
     "tauri": "tauri"

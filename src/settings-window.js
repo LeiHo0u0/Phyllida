@@ -417,7 +417,10 @@ export function createAppSettings({getFrame,beforeOpen,onSidebarChanged,doc=docu
     if (previous) { try { fsButton.releasePointerCapture(previous.id); } catch {} }
   };
 
-  const isAutoSaveForced = () => !!globalThis.__pdfMultiWindowInstalled?.isActive?.();
+  const isAutoSaveForced = () => {
+    try { if (doc.defaultView.localStorage.getItem("pdfMultiWindowEnabled.v1") === "true") return true; } catch {}
+    return !!globalThis.__pdfMultiWindowInstalled?.isActive?.();
+  };
   function showAsState(next) {
     const forced = isAutoSaveForced();
     asEnabled = forced ? true : !!next;
@@ -431,7 +434,9 @@ export function createAppSettings({getFrame,beforeOpen,onSidebarChanged,doc=docu
       row.classList.toggle("is-setting-disabled", forced);
       if (row.title !== reason) row.title = reason;
     }
-    if (asLabel) asLabel.style.color = forced ? "#98a2b3" : "";
+    const dimColor = forced ? "#98a2b3" : "";
+    if (asLabel) asLabel.style.color = dimColor;
+    if (asHeading) asHeading.style.color = dimColor;
   }
   function refreshAsState() {
     try { showAsState(doc.defaultView.localStorage.getItem(AS_KEY) === "true"); }
@@ -514,7 +519,11 @@ export function createAppSettings({getFrame,beforeOpen,onSidebarChanged,doc=docu
   async function applyMwState(next) {
     const want = !!next;
     try { doc.defaultView.localStorage.setItem(MW_KEY, String(want)); } catch {}
+    if (want) {
+      try { doc.defaultView.localStorage.setItem(AS_KEY, "true"); } catch {}
+    }
     showMwState(want);
+    refreshAsState();
     const active = !!globalThis.__pdfMultiWindowInstalled?.isActive?.();
     const toggle = globalThis.__pdfToggleMultiWindow || globalThis.__pdfToggleMultiMonitor || globalThis.__pdfMultiWindowInstalled?.toggleMultiWindow;
     if (typeof toggle !== "function") {

@@ -24,6 +24,7 @@ export default Object.freeze({
     "tutorialComingSoon": "敬請期待",
     "tutorialOpenFile": "開啟教學檔案",
     "tutorialCreatorHeading": "創作者資訊",
+    "tutorialCreatorBy": "作者",
     "tutorialCreatorNameLabel": "名稱",
     "tutorialCreatorGithubLabel": "GitHub",
     "tutorialCreatorVersionLabel": "版本",
@@ -280,6 +281,9 @@ export default Object.freeze({
     "genericError": "錯誤：{error}",
     "tauriMissing": "Tauri 介面未就緒。請在 tauri.conf.json 設定 app.withGlobalTauri = true，然後重新啟動應用程式。",
     "pdfSaved": "已儲存：{path}",
+    "remoteDocumentReloaded": "已從另一個視窗儲存的檔案更新。",
+    "remoteDocumentConflict": "這個檔案已在另一個視窗儲存。請儲存或重新載入以解決版本衝突。",
+    "secondaryWindowSuffix": "副",
     "defaultDocActionDisabled": "預設文件不支援儲存、另存新檔與列印。",
   }),
   tools: Object.freeze({

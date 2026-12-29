@@ -1,6 +1,6 @@
-# Offline PDF Reader
+# Phyllida
 
-An offline PDF reader and editor for Windows-focused desktop use, built with Tauri 2, a vendored PDF.js 6.5.438 viewer, pdf-lib 1.17.1, and vanilla JavaScript ES modules.
+Phyllida is an offline PDF reader and editor for Windows-focused desktop use, built with Tauri 2, a vendored PDF.js 6.5.438 viewer, pdf-lib 1.17.1, and vanilla JavaScript ES modules.
 
 No frontend framework or bundler is used.
 

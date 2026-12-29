@@ -6,7 +6,7 @@ export async function openInNewViewerWindow(path) {
   const url = `index.html?open=${encodeURIComponent(path)}`;
   try {
     const win = new WebviewWindowCtor(label, {
-      title: "Offline PDF Reader",
+      title: "Phyllida",
       url,
       focus: true,
       visible: true,

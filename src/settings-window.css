@@ -52,6 +52,7 @@
 #pdfAppSettings #pdfSidebarSection .sidebarSwitchRow > h3 { grid-row:1; }
 #pdfAppSettings #pdfSidebarSection > .settingsHelp { grid-row:2; }
 #pdfAppSettings #pdfSidebarSection > .settingsStatus { grid-row:3; }
+#pdfAppSettings #pdfAutoSaveSection h3 { margin:0; }
 #pdfAppSettings .settingsCheckRow { display:flex; align-items:center; gap:10px; cursor:pointer; }
 #pdfAppSettings input[type="checkbox"] { width:16px; height:16px; margin:0; accent-color:#2b6cb0; }
 #pdfAppSettings .settingsHelp { margin:9px 0 0; color:#647184; font-size:12px; }

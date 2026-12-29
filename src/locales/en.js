@@ -24,6 +24,7 @@ export default Object.freeze({
     "tutorialComingSoon": "Coming soon",
     "tutorialOpenFile": "Open tutorial file",
     "tutorialCreatorHeading": "Creator information",
+    "tutorialCreatorBy": "Created by",
     "tutorialCreatorNameLabel": "Name",
     "tutorialCreatorGithubLabel": "GitHub",
     "tutorialCreatorVersionLabel": "Version",
@@ -280,6 +281,9 @@ export default Object.freeze({
     "genericError": "Error: {error}",
     "tauriMissing": "The Tauri bridge is not available. Set app.withGlobalTauri = true in tauri.conf.json, then restart the app.",
     "pdfSaved": "Saved: {path}",
+    "remoteDocumentReloaded": "Updated from the file saved in another window.",
+    "remoteDocumentConflict": "This file was saved in another window. Save or reload to resolve conflicting changes.",
+    "secondaryWindowSuffix": "Sub",
     "defaultDocActionDisabled": "Save, Save as, and Print are not available for the default document.",
   }),
   tools: Object.freeze({

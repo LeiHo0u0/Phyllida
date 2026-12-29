@@ -36,6 +36,18 @@ lerna-debug.log*
 *.local
 npm
 
+# Secrets / credentials (defensive)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+id_rsa
+id_ed25519
+
 # Editor/Visual Studio files
 *.suo
 *.ntvs*

@@ -9,6 +9,27 @@ async fn pick_screen_color() -> Result<String, String> {
         .map_err(|error| format!("Color picker task failed: {error}"))?
 }
 
+#[tauri::command]
+async fn open_external_url(url: String) -> Result<(), String> {
+    const ALLOWED: &str = "https://github.com/LeiHo0u0";
+    if url != ALLOWED {
+        return Err("URL not allowed".to_string());
+    }
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("cmd")
+            .args(["/C", "start", "", &url])
+            .spawn()
+            .map_err(|e| format!("Failed to open URL: {e}"))?;
+        Ok(())
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = url;
+        Err("Unsupported platform".to_string())
+    }
+}
+
 fn startup_open_path() -> Option<String> {
     for arg in std::env::args_os().skip(1) {
         let arg = arg.to_string_lossy().to_string();
@@ -54,7 +75,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
-        .invoke_handler(tauri::generate_handler![pick_screen_color])
+        .invoke_handler(tauri::generate_handler![pick_screen_color, open_external_url])
         .setup(|app| {
             if let Some(path) = startup_open_path() {
                 if let Some(window) = app.get_webview_window("main") {

@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Offline PDF Reader",
+  "productName": "Phyllida",
   "version": "0.2.0",
-  "identifier": "com.offlinepdf.reader",
+  "identifier": "com.phyllida.reader",
   "build": {
     "frontendDist": "../src"
   },
@@ -10,7 +10,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "Offline PDF Reader",
+        "title": "Phyllida",
         "width": 1200,
         "height": 800,
         "url": "home.html"
@@ -30,8 +30,8 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "shortDescription": "Offline PDF reader and editor",
-    "longDescription": "A Windows-focused offline PDF reader and editor built with Tauri 2, vendored PDF.js, and vanilla JavaScript."
+    "shortDescription": "Phyllida PDF reader and editor",
+    "longDescription": "Phyllida is a Windows-focused offline PDF reader and editor built with Tauri 2, vendored PDF.js, and vanilla JavaScript."
   }
 }
 
