@@ -19,11 +19,12 @@ Based on existing investigation/change records and files in this workspace (not 
 
 ## B. Current v0.2.0 release-candidate verification (pending)
 
-- **Local build outputs observed (user-provided hash/size/timestamp output, 2026-12-29; not staged, not release-verified):**
-  - `C:\pdf-reader-creation\src-tauri\target\release\bundle\nsis\Phyllida_0.2.0_x64-setup.exe` (7,945,229 bytes, LastWriteTime 2026-12-29 22:51:43, SHA-256 `5AEF0B8299DBAA9CE2C27CB5A1853CFA6059209B37D483C1BBE8B0D6D265DF76`)
-  - `C:\pdf-reader-creation\src-tauri\target\release\bundle\msi\Phyllida_0.2.0_x64_en-US.msi` (9,043,968 bytes, LastWriteTime 2026-12-29 22:51:31, SHA-256 `3509CC88E189C30B709B403F106FCD4D7BD3B3F9F172F9FFF2BC7CCF1CBCF06C`)
-  - Local build output also observed earlier: `C:\pdf-reader-creation\src-tauri\target\release\phyllida.exe` (no hash/size recorded here).
-  - **Artifact-to-commit linkage:** as of 2026-12-29, `git status` showed only `README.md` and `RELEASE_CHECKLIST.md` modified (docs); no uncommitted changes were observed in `src/`, `src-tauri/`, `package.json`, or `package-lock.json` relative to `6b3eee5d23eecaeb7f9d66abd967112a34a83b65`. The build-time working tree was not independently recorded, so linkage is **probable but not fully proven**. If exact correspondence is required, rebuild from a clean git state at the intended release commit and re-record hashes.
+- **Local build outputs observed (user-provided hash/size/timestamp output, 2026-12-29/30; staged, not release-verified):**
+  - C:\pdf-reader-creation\src-tauri\target\release\bundle\nsis\Phyllida_0.2.0_x64-setup.exe (7,946,977 bytes, LastWriteTime 2026-12-30 00:06:04, SHA-256 18C6211C5E4C60C7E31C8F36B83AE6469448F813ACC5858A79F751FE2B715A50) -- **selected for v0.2.0 release (NSIS only)**. Copied into 
+elease-staging\Phyllida_0.2.0_release-candidate\ and SHA256SUMS.txt regenerated on 2026-12-30.
+  - C:\pdf-reader-creation\src-tauri\target\release\bundle\msi\Phyllida_0.2.0_x64_en-US.msi (9,043,968 bytes, LastWriteTime 2026-12-29 22:51:31, SHA-256 3509CC88E189C30B709B403F106FCD4D7BD3B3F9F172F9FFF2BC7CCF1CBCF06C) -- built locally, but **not included in the v0.2.0 release**.
+  - Local build output also observed earlier: C:\pdf-reader-creation\src-tauri\target\release\phyllida.exe (no hash/size recorded here).
+  - **Artifact-to-commit linkage:** as of 2026-12-29, git status showed only README.md and RELEASE_CHECKLIST.md modified (docs); no uncommitted changes were observed in src/, src-tauri/, package.json, or package-lock.json relative to 6b3eee5d23eecaeb7f9d66abd967112a34a83b65. The newest staged NSIS installer is a later local rebuild (2026-12-30 00:06:04); build-time working tree was not independently recorded, so linkage is **not fully proven**. If exact correspondence is required, rebuild from a clean git state at the intended release commit and re-record hashes.
 
 - **Pending/current verification actions (record evidence when performed):**
   - [x] Select the exact v0.2.0 release candidate artifact(s): **NSIS only** (Phyllida_0.2.0_x64-setup.exe). MSI build exists locally but is not included in this release. Filename/size/SHA-256/build time recorded above (user-provided output, 2026-12-29).
@@ -37,9 +38,9 @@ Based on existing investigation/change records and files in this workspace (not 
 
 ## C. GitHub publication and post-publication checks (v0.2.0, pending)
 
-- [ ] Stage the selected v0.2.0 NSIS installer locally for release-candidate preparation (do not overwrite unrelated historical staging folders).
+- [x] Stage the selected v0.2.0 NSIS installer locally for release-candidate preparation (`release-staging\Phyllida_0.2.0_release-candidate\`; v0.1.0 staging folders not overwritten).
 - [ ] Stage Liberation source archive, source information/documentation, `TERMS_OF_USE.md`, and checksums together locally with the staged v0.2.0 release assets.
-- [ ] Generate and verify `SHA256SUMS.txt` for staged v0.2.0 assets locally (cover all published release assets; verify against final staged files).
+- [x] Generate and verify `SHA256SUMS.txt` for staged v0.2.0 assets locally (covers NSIS installer, `fonts-liberation_1.07.4.orig.tar.gz`, `THIRD_PARTY_SOURCES.md`, `TERMS_OF_USE.md`; regenerated 2026-12-30 after updating staged NSIS exe).
 - [ ] Prepare release notes describing included materials, known limitations, v0.1.0->v0.2.0 changes, and relevant provenance/source-availability information.
 - [ ] Create git tag `v0.2.0` pointing to the intended release commit on `main` (after the release candidate is verified).
 - [ ] Upload assets to a draft GitHub release, review the draft, then publish only when ready (no publication claimed until completed).
